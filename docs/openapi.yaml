@@ -1,0 +1,357 @@
+openapi: 3.0.3
+info:
+  title: Dental ITIZ / Velasco API
+  version: 1.0.0
+  description: |
+    Documentación de las operaciones que la aplicación cliente (React + Firebase SDK)
+    consume desde Firestore para gestionar el catálogo de productos y las citas clínicas.
+servers:
+  - url: http://localhost:8080
+    description: Frontend app (producción local)
+paths:
+  /productos:
+    get:
+      summary: Listar catálogo de productos
+      description: Obtiene los productos disponibles para renderizar la tienda.
+      operationId: getProductos
+      tags:
+        - Productos
+      parameters:
+        - in: query
+          name: categoria
+          required: false
+          description: Filtro opcional por categoría del producto.
+          schema:
+            type: string
+            example: ortodoncia
+        - in: query
+          name: activo
+          required: false
+          description: Filtro opcional por estado activo/inactivo.
+          schema:
+            type: boolean
+            example: true
+      responses:
+        '200':
+          description: Catálogo obtenido exitosamente
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Producto'
+              examples:
+                catalogo:
+                  summary: Ejemplo completo
+                  value:
+                    - id: "prod_001"
+                      nombre: "Ortodoncia Premium"
+                      categoria: "ortodoncia"
+                      precio: 1290
+                      descripcion: "Kit para alineación y cuidado"
+                      stock: 8
+                      activo: true
+                      creadoEn: "2026-10-01T12:00:00.000Z"
+                    - id: "prod_002"
+                      nombre: "Blanqueamiento Express"
+                      categoria: "estetica"
+                      precio: 950
+                      descripcion: "Tratamiento para blanqueamiento profesional"
+                      stock: 12
+                      activo: true
+                      creadoEn: "2026-10-04T10:30:00.000Z"
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+    post:
+      summary: Crear producto
+      description: Registra un nuevo producto en Firestore desde la app cliente.
+      operationId: createProducto
+      tags:
+        - Productos
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductoInput'
+            examples:
+              nuevoProducto:
+                summary: Producto nuevo
+                value:
+                  nombre: "Kit de Higiene Dental"
+                  categoria: "higiene"
+                  precio: 390
+                  descripcion: "Set de cepillo eléctrico y pasta"
+                  stock: 15
+                  activo: true
+      responses:
+        '201':
+          description: Producto creado exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Producto'
+              examples:
+                creado:
+                  summary: Producto registrado
+                  value:
+                    id: "prod_003"
+                    nombre: "Kit de Higiene Dental"
+                    categoria: "higiene"
+                    precio: 390
+                    descripcion: "Set de cepillo eléctrico y pasta"
+                    stock: 15
+                    activo: true
+                    creadoEn: "2026-10-20T18:45:00.000Z"
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /citas:
+    post:
+      summary: Agendar cita clínica
+      description: Registra una nueva cita para el paciente en Firestore.
+      operationId: createCita
+      tags:
+        - Citas
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CitaInput'
+            examples:
+              cita:
+                summary: Nueva cita
+                value:
+                  pacienteId: "user_123"
+                  nombre: "Ana García"
+                  email: "ana.garcia@email.com"
+                  telefono: "+521234567890"
+                  fecha: "2026-10-29T10:30:00.000Z"
+                  tratamiento: "Consulta general"
+                  estado: "pendiente"
+                  notas: "Revisión de caries y limpieza"
+      responses:
+        '201':
+          description: Cita agendada exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Cita'
+              examples:
+                agendada:
+                  summary: Cita registrada
+                  value:
+                    id: "cita_001"
+                    pacienteId: "user_123"
+                    nombre: "Ana García"
+                    email: "ana.garcia@email.com"
+                    telefono: "+521234567890"
+                    fecha: "2026-10-29T10:30:00.000Z"
+                    tratamiento: "Consulta general"
+                    estado: "pendiente"
+                    notas: "Revisión de caries y limpieza"
+                    creadoEn: "2026-10-20T17:15:00.000Z"
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+components:
+  responses:
+    BadRequest:
+      description: Datos inválidos o faltantes
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: "Datos insuficientes o mal formados"
+            details: "El campo 'nombre' es obligatorio"
+
+    InternalServerError:
+      description: Error interno del servidor
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error: "Error interno"
+            details: "No se pudo completar la operación"
+
+  schemas:
+    ErrorResponse:
+      type: object
+      required:
+        - error
+      properties:
+        error:
+          type: string
+          example: "Error interno"
+        details:
+          type: string
+          nullable: true
+          example: "No se pudo completar la operación"
+
+    Producto:
+      type: object
+      required:
+        - id
+        - nombre
+        - categoria
+        - precio
+        - descripcion
+        - stock
+        - activo
+        - creadoEn
+      properties:
+        id:
+          type: string
+          example: "prod_001"
+        nombre:
+          type: string
+          example: "Ortodoncia Premium"
+        categoria:
+          type: string
+          example: "ortodoncia"
+        precio:
+          type: number
+          format: double
+          example: 1290
+        descripcion:
+          type: string
+          example: "Kit para alineación y cuidado"
+        stock:
+          type: integer
+          minimum: 0
+          example: 8
+        activo:
+          type: boolean
+          example: true
+        creadoEn:
+          type: string
+          format: date-time
+          example: "2026-10-01T12:00:00.000Z"
+
+    ProductoInput:
+      type: object
+      required:
+        - nombre
+        - categoria
+        - precio
+        - descripcion
+        - stock
+        - activo
+      properties:
+        nombre:
+          type: string
+          example: "Kit de Higiene Dental"
+        categoria:
+          type: string
+          example: "higiene"
+        precio:
+          type: number
+          format: double
+          example: 390
+        descripcion:
+          type: string
+          example: "Set de cepillo eléctrico y pasta"
+        stock:
+          type: integer
+          minimum: 0
+          example: 15
+        activo:
+          type: boolean
+          example: true
+
+    Cita:
+      type: object
+      required:
+        - id
+        - pacienteId
+        - nombre
+        - email
+        - telefono
+        - fecha
+        - tratamiento
+        - estado
+        - creadoEn
+      properties:
+        id:
+          type: string
+          example: "cita_001"
+        pacienteId:
+          type: string
+          example: "user_123"
+        nombre:
+          type: string
+          example: "Ana García"
+        email:
+          type: string
+          format: email
+          example: "ana.garcia@email.com"
+        telefono:
+          type: string
+          example: "+521234567890"
+        fecha:
+          type: string
+          format: date-time
+          example: "2026-10-29T10:30:00.000Z"
+        tratamiento:
+          type: string
+          example: "Consulta general"
+        estado:
+          type: string
+          enum: [pendiente, confirmada, atendida, cancelada]
+          example: "pendiente"
+        notas:
+          type: string
+          nullable: true
+          example: "Revisión de caries y limpieza"
+        creadoEn:
+          type: string
+          format: date-time
+          example: "2026-10-20T17:15:00.000Z"
+
+    CitaInput:
+      type: object
+      required:
+        - pacienteId
+        - nombre
+        - email
+        - telefono
+        - fecha
+        - tratamiento
+        - estado
+      properties:
+        pacienteId:
+          type: string
+          example: "user_123"
+        nombre:
+          type: string
+          example: "Ana García"
+        email:
+          type: string
+          format: email
+          example: "ana.garcia@email.com"
+        telefono:
+          type: string
+          example: "+521234567890"
+        fecha:
+          type: string
+          format: date-time
+          example: "2026-10-29T10:30:00.000Z"
+        tratamiento:
+          type: string
+          example: "Consulta general"
+        estado:
+          type: string
+          enum: [pendiente, confirmada, atendida, cancelada]
+          example: "pendiente"
+        notas:
+          type: string
+          nullable: true
+          example: "Revisión de caries y limpieza"
