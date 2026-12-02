@@ -1,9 +1,10 @@
 // src/components/Footer.jsx
 import React, { useState, useEffect } from "react";
 // Importamos Link de react-router-dom para la navegación fluida a la tienda independiente
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 function Footer() {
+  const navigate = useNavigate();
   const currentYear = new Date().getFullYear();
 
   // Detector de pantalla móvil en tiempo real
@@ -14,6 +15,21 @@ function Footer() {
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
+
+  const irASeccion = (seccion) => {
+    navigate(`/#${seccion}`);
+
+    const intentarDesplazarse = (intentos = 0) => {
+      const elemento = document.getElementById(seccion);
+      if (elemento) {
+        elemento.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else if (intentos < 30) {
+        window.setTimeout(() => intentarDesplazarse(intentos + 1), 50);
+      }
+    };
+
+    window.setTimeout(() => intentarDesplazarse(), 100);
+  };
 
   return (
     <footer style={{
@@ -55,13 +71,13 @@ function Footer() {
           }}>
             <h4 style={styles.columnTitle}>Explorar</h4>
             <ul style={styles.linkList}>
-              <li style={styles.linkItem}><a href="#inicio" style={styles.link}>Inicio</a></li>
-              <li style={styles.linkItem}><a href="#servicios" style={styles.link}>Tratamientos</a></li>
-              <li style={styles.linkItem}><a href="#nosotros" style={styles.link}>Nosotros</a></li>
+              <li style={styles.linkItem}><a href="#inicio" onClick={(event) => { event.preventDefault(); irASeccion("inicio"); }} style={styles.link}>Inicio</a></li>
+              <li style={styles.linkItem}><a href="#servicios" onClick={(event) => { event.preventDefault(); irASeccion("servicios"); }} style={styles.link}>Tratamientos</a></li>
+              <li style={styles.linkItem}><a href="#nosotros" onClick={(event) => { event.preventDefault(); irASeccion("Nosotros"); }} style={styles.link}>Nosotros</a></li>
               {/* ✔️ SECCIONES AÑADIDAS: Galería y Tienda vinculadas perfectamente */}
              
               <li style={styles.linkItem}><Link to="/tienda" style={styles.link}>Tienda Store</Link></li>
-              <li style={styles.linkItem}><a href="#contacto" style={styles.link}>Ubicación</a></li>
+              <li style={styles.linkItem}><a href="#contacto" onClick={(event) => { event.preventDefault(); irASeccion("contacto"); }} style={styles.link}>Ubicación</a></li>
             </ul>
           </div>
 
@@ -105,7 +121,7 @@ function Footer() {
 
       <style>{`
         footer a { text-decoration: none; transition: all 0.3s ease; }
-        footer a:hover { color: #00b4d8 !important; transform: ${isMobile ? "none" : "translateX(5px)"}; }
+        footer a:hover { color: #ec4899 !important; transform: ${isMobile ? "none" : "translateX(5px)"}; }
       `}</style>
     </footer>
   );
@@ -124,7 +140,7 @@ const styles = {
     position: "absolute",
     width: "400px",
     height: "400px",
-    background: "radial-gradient(circle, rgba(0, 180, 216, 0.06) 0%, rgba(255,255,255,0) 70%)",
+    background: "radial-gradient(circle, rgba(244, 114, 182, 0.06) 0%, rgba(255,255,255,0) 70%)",
     top: "-200px",
     right: "-100px",
     zIndex: 0
@@ -143,12 +159,12 @@ const styles = {
   logo: {
     fontSize: "1.8rem",
     fontWeight: "900",
-    color: "#023e8a",
+    color: "#4c1d39",
     margin: "0 0 15px 0",
     letterSpacing: "-1px"
   },
   highlight: {
-    color: "#00b4d8",
+    color: "#ec4899",
     fontWeight: "300"
   },
   brandDesc: {
@@ -185,7 +201,7 @@ const styles = {
     marginBottom: "12px"
   },
   contactPhone: {
-    color: "#023e8a",
+    color: "#4c1d39",
     fontWeight: "700",
     fontSize: "14.5px",
     margin: 0

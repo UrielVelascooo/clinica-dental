@@ -24,7 +24,7 @@ function Whatsapp() {
       right: isMobile ? "20px" : "30px",
     }}>
       
-      {/* TOOLTIP INFORMATIVO */}
+      
       <div style={{
         ...styles.tooltip,
         opacity: showTooltip ? 1 : 0,

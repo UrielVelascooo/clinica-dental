@@ -6,10 +6,10 @@ import { db } from "../firebaseConfig";
 import { collection, getDocs } from "firebase/firestore";
 
 const LIGAS_COLORS = [
-  { name: "Azul", hex: "#0077b6" },
+  { name: "Azul", hex: "#ec4899" },
   { name: "Rojo", hex: "#ef4444" },
   { name: "Verde", hex: "#10b981" },
-  { name: "Rosa", hex: "#ec4899" },
+  { name: "Rosa", hex: "#f472b6" },
   { name: "Morado", hex: "#8b5cf6" },
   { name: "Gris", hex: "#94a3b8" }
 ];
@@ -52,7 +52,7 @@ export default function Tienda() {
   if (loading) {
     return (
       <div style={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: "60vh", fontFamily: "'Inter', sans-serif" }}>
-        <p style={{ color: "#023e8a", fontWeight: "700" }}>Cargando catálogo Dental...</p>
+        <p style={{ color: "#be185d", fontWeight: "700" }}>Cargando catálogo Dental...</p>
       </div>
     );
   }
@@ -71,7 +71,6 @@ export default function Tienda() {
         }}>Optimiza tu Salud Bucal</h1>
       </div>
       
-      {/* 🌟 Solución al Menú Cortado: Grid/Flex de dos líneas envueltas en Celular */}
       <div style={{
         ...styles.filterWrapper,
         marginBottom: isMobile ? "16px" : "50px"
@@ -94,12 +93,11 @@ export default function Tienda() {
                 onClick={() => setCategory(cat)}
                 style={{
                   ...styles.filterBtn, 
-                  background: isSelected ? "linear-gradient(135deg, #023e8a 0%, #0077b6 100%)" : "#fff", 
+                  background: isSelected ? "linear-gradient(135deg, #ec4899 0%, #f472b6 100%)" : "#fff", 
                   color: isSelected ? "white" : "#475569",
-                  borderColor: isSelected ? "transparent" : "#e2e8f0",
+                  borderColor: isSelected ? "transparent" : "#f5d7e5",
                   padding: isMobile ? "6px 12px" : "10px 26px",
                   fontSize: isMobile ? "12px" : "14px",
-                  // En celular toman un tamaño equilibrado para forzar que quepan ordenados
                   flexGrow: isMobile ? 1 : 0,
                   textAlign: "center",
                   boxShadow: "0 2px 4px rgba(0,0,0,0.02)"
@@ -112,7 +110,6 @@ export default function Tienda() {
         </div>
       </div>
 
-      {/* ⚡ Rejilla ultra-compacta de 2 columnas para aprovechar el ancho del celular */}
       <div style={{
         ...styles.grid,
         gridTemplateColumns: isMobile ? "repeat(2, 1fr)" : "repeat(auto-fill, minmax(280px, 1fr))",
@@ -157,7 +154,7 @@ function ProductCard({ product, onAddToCart, isMobile }) {
       onMouseEnter={(e) => {
         if (!isMobile) {
           e.currentTarget.style.transform = "translateY(-8px)";
-          e.currentTarget.style.boxShadow = "0 30px 50px rgba(2, 62, 138, 0.08)";
+          e.currentTarget.style.boxShadow = "0 30px 50px rgba(236, 72, 153, 0.08)";
         }
       }}
       onMouseLeave={(e) => {
@@ -167,7 +164,6 @@ function ProductCard({ product, onAddToCart, isMobile }) {
         }
       }}
     >
-      {/* Contenedor de Imagen ligeramente más pequeño en móvil */}
       <div style={{
         ...styles.imgContainer,
         height: isMobile ? "100px" : "230px"
@@ -176,7 +172,6 @@ function ProductCard({ product, onAddToCart, isMobile }) {
         {!isMobile && <span style={styles.tag}>{product.category}</span>}
       </div>
 
-      {/* Cuerpo de Información Compacto */}
       <div style={{
         ...styles.infoContainer,
         padding: isMobile ? "8px" : "26px"
@@ -194,12 +189,10 @@ function ProductCard({ product, onAddToCart, isMobile }) {
             {product.hasColors ? `${product.name} (${selectedColor.name})` : product.name}
           </h3>
 
-          {/* Ocultamos descripción larga en celular para priorizar espacio y botones visibles */}
           {!isMobile && (
             <p style={styles.prodDesc}>{product.description}</p>
           )}
           
-          {/* Selector de Ligas minificado */}
           {product.hasColors && (
             <div style={{ ...styles.colorSection, marginBottom: isMobile ? "6px" : "20px", marginTop: isMobile ? "4px" : "0" }}>
               <span style={{...styles.colorLabel, fontSize: isMobile ? "10px" : "11px"}}>Ligas:</span>
@@ -227,7 +220,6 @@ function ProductCard({ product, onAddToCart, isMobile }) {
           )}
         </div>
         
-        {/* Sección inferior compacta */}
         <div style={{
           ...styles.footerRow,
           flexDirection: "column",
@@ -260,16 +252,16 @@ function ProductCard({ product, onAddToCart, isMobile }) {
 }
 
 const styles = {
-  container: { maxWidth: "1300px", margin: "0 auto", fontFamily: "'Inter', system-ui, -apple-system, sans-serif", backgroundColor: "#fafafa", boxSizing: "border-box" },
+  container: { maxWidth: "1300px", margin: "0 auto", fontFamily: "'Inter', system-ui, -apple-system, sans-serif", backgroundColor: "#fffafc", boxSizing: "border-box" },
   heroSection: { textAlign: "center", marginBottom: "10px", display: "flex", flexDirection: "column", alignItems: "center" },
-  badge: { backgroundColor: "#e0f2fe", color: "#0369a1", padding: "4px 12px", borderRadius: "50px", fontWeight: "700", textTransform: "uppercase", letterSpacing: "0.5px", marginBottom: "4px", display: "inline-block" },
-  title: { color: "#023e8a", fontWeight: "900", margin: "0", letterSpacing: "-0.5px", lineHeight: "1.2" },
+  badge: { backgroundColor: "#fdf2f8", color: "#be185d", padding: "4px 12px", borderRadius: "50px", fontWeight: "700", textTransform: "uppercase", letterSpacing: "0.5px", marginBottom: "4px", display: "inline-block" },
+  title: { color: "#4c1d39", fontWeight: "900", margin: "0", letterSpacing: "-0.5px", lineHeight: "1.2" },
   filterWrapper: { display: "flex", justifyContent: "center", width: "100%", boxSizing: "border-box" },
   filterRow: { display: "flex", width: "100%", boxSizing: "border-box" },
   filterBtn: { border: "1px solid", fontWeight: "700", cursor: "pointer", transition: "all 0.2s ease", borderRadius: "50px" },
   grid: { display: "grid", boxSizing: "border-box", width: "100%" },
-  card: { background: "white", boxShadow: "0 4px 20px rgba(0,0,0,0.01)", border: "1px solid #f1f5f9", display: "flex", flexDirection: "column", overflow: "hidden", transition: "all 0.3s ease", boxSizing: "border-box" },
-  imgContainer: { position: "relative", overflow: "hidden", backgroundColor: "#f8fafc", width: "100%" },
+  card: { background: "white", boxShadow: "0 4px 20px rgba(0,0,0,0.01)", border: "1px solid #f8e4ee", display: "flex", flexDirection: "column", overflow: "hidden", transition: "all 0.3s ease", boxSizing: "border-box" },
+  imgContainer: { position: "relative", overflow: "hidden", backgroundColor: "#fff7fb", width: "100%" },
   image: { width: "100%", height: "100%", objectFit: "cover" },
   tag: { position: "absolute", backgroundColor: "rgba(255, 255, 255, 0.85)", backdropFilter: "blur(8px)", color: "#0f172a", borderRadius: "50px", fontWeight: "700", boxShadow: "0 4px 12px rgba(0,0,0,0.05)" },
   infoContainer: { display: "flex", flexDirection: "column", flexGrow: 1, justifyContent: "space-between", boxSizing: "border-box" },
@@ -281,7 +273,7 @@ const styles = {
   colorCircle: { cursor: "pointer", padding: 0, borderRadius: "50%", transition: "all 0.2s ease" },
   footerRow: { display: "flex", boxSizing: "border-box" },
   priceCol: { display: "flex", flexDirection: "column" },
-  price: { fontWeight: "900", color: "#00b4d8", lineHeight: "1" },
-  currency: { fontWeight: "600", color: "#94a3b8" },
-  addBtn: { background: "#023e8a", color: "white", border: "none", fontWeight: "800", cursor: "pointer", transition: "background 0.2s ease", boxShadow: "0 2px 8px rgba(2, 62, 138, 0.1)" }
+  price: { fontWeight: "900", color: "#ec4899", lineHeight: "1" },
+  currency: { fontWeight: "600", color: "#be185d" },
+  addBtn: { background: "linear-gradient(135deg, #ec4899, #f472b6)", color: "white", border: "none", fontWeight: "800", cursor: "pointer", transition: "background 0.2s ease", boxShadow: "0 2px 8px rgba(236, 72, 153, 0.15)" }
 };

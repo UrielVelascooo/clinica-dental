@@ -236,7 +236,7 @@ export default function Checkout() {
               
               <button 
                 onClick={() => { setFichaOxxo(null); clearCart(); navigate("/tienda"); }} 
-                style={{ width: "100%", marginTop: "12px", padding: "12px", background: "#023e8a", color: "white", border: "none", borderRadius: "10px", fontWeight: "700", cursor: "pointer", fontSize: isMobile ? "12px" : "14px" }}
+                style={{ width: "100%", marginTop: "12px", padding: "12px", background: "#ec4899", color: "white", border: "none", borderRadius: "10px", fontWeight: "700", cursor: "pointer", fontSize: isMobile ? "12px" : "14px" }}
               >
                 Entendido, Vaciar y Regresar
               </button>
@@ -265,7 +265,7 @@ export default function Checkout() {
               </div>
               <div style={styles.totalRow}>
                 <span style={{ fontSize: isMobile ? "13px" : "16px", color: "#64748b" }}>Total a pagar:</span>
-                <span style={{ fontSize: isMobile ? "16px" : "20px", fontWeight: "900", color: "#023e8a" }}>${totalPagar}.00 MXN</span>
+                <span style={{ fontSize: isMobile ? "16px" : "20px", fontWeight: "900", color: "#4c1d39" }}>${totalPagar}.00 MXN</span>
               </div>
             </>
           )}
@@ -287,9 +287,9 @@ export default function Checkout() {
                 onClick={() => setMethod(m)}
                 style={{
                   ...styles.tabBtn, 
-                  borderColor: method === m ? "#023e8a" : "#e2e8f0", 
-                  background: method === m ? "#f0fdfa" : "white",
-                  color: method === m ? "#023e8a" : "#64748b",
+                  borderColor: method === m ? "#ec4899" : "#e2e8f0", 
+                  background: method === m ? "#fff1f7" : "white",
+                  color: method === m ? "#be185d" : "#64748b",
                   opacity: fichaOxxo ? 0.5 : 1,
                   cursor: fichaOxxo ? "not-allowed" : "pointer",
                   fontSize: isMobile ? "11px" : "14px",
@@ -312,7 +312,6 @@ export default function Checkout() {
                   Registrando compra para: <strong style={{color: "#0f172a"}}>{user?.email}</strong>
                 </span>
                 
-                {/* Input de Tarjeta */}
                 <div style={{ position: "relative", width: "100%" }}>
                   <input 
                     type="text" 
@@ -369,7 +368,7 @@ export default function Checkout() {
             )}
 
             {method === "paypal" && (
-              <div style={{ padding: isMobile ? "10px" : "14px", backgroundColor: "#eff6ff", border: "1px solid #bfdbfe", borderRadius: isMobile ? "8px" : "12px" }}>
+              <div style={{ padding: isMobile ? "10px" : "14px", backgroundColor: "#fdf2f8", border: "1px solid #f9a8d4", borderRadius: isMobile ? "8px" : "12px" }}>
                 <p style={{...styles.infoText, fontSize: isMobile ? "12px" : "14px"}}>Serás redireccionado de forma real a PayPal para validar tu sesión por un monto de <strong>${totalPagar}.00 MXN</strong>.</p>
               </div>
             )}
@@ -388,19 +387,19 @@ export default function Checkout() {
 const styles = {
   container: { maxWidth: "1000px", margin: "0 auto", fontFamily: "'Inter', sans-serif", boxSizing: "border-box", width: "100%" },
   grid: { display: "grid", alignItems: "start", boxSizing: "border-box", width: "100%" },
-  summaryCard: { background: "#f8fafc", borderRadius: "24px", border: "1px solid #e2e8f0", boxSizing: "border-box", width: "100%", minWidth: 0 },
-  paymentCard: { background: "white", borderRadius: "24px", boxShadow: "0 10px 30px rgba(0,0,0,0.02)", border: "1px solid #e2e8f0", boxSizing: "border-box", width: "100%", minWidth: 0 },
-  sectionTitle: { fontWeight: "900", color: "#0a2540", marginTop: 0 },
-  itemRow: { display: "flex", justifyContent: "space-between", alignItems: "center", paddingBottom: "12px", borderBottom: "1px solid #e2e8f0", boxSizing: "border-box", width: "100%", flexWrap: "wrap", gap: "8px" },
-  totalRow: { display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "2px solid #cbd5e1", marginTop: "15px", paddingTop: "15px", boxSizing: "border-box", width: "100%" },
+  summaryCard: { background: "#fff7fb", borderRadius: "24px", border: "1px solid #f5d7e5", boxSizing: "border-box", width: "100%", minWidth: 0 },
+  paymentCard: { background: "white", borderRadius: "24px", boxShadow: "0 10px 30px rgba(0,0,0,0.02)", border: "1px solid #f5d7e5", boxSizing: "border-box", width: "100%", minWidth: 0 },
+  sectionTitle: { fontWeight: "900", color: "#4c1d39", marginTop: 0 },
+  itemRow: { display: "flex", justifyContent: "space-between", alignItems: "center", paddingBottom: "12px", borderBottom: "1px solid #f5d7e5", boxSizing: "border-box", width: "100%", flexWrap: "wrap", gap: "8px" },
+  totalRow: { display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: "2px solid #f9a8d4", marginTop: "15px", paddingTop: "15px", boxSizing: "border-box", width: "100%" },
   tabs: { display: "flex", flexWrap: "wrap", gap: "6px", width: "100%", boxSizing: "border-box" },
   tabBtn: { flex: 1, border: "2px solid", fontWeight: "800", transition: "all 0.2s ease", boxSizing: "border-box", cursor: "pointer" },
   formGap: { display: "flex", flexDirection: "column", boxSizing: "border-box", width: "100%" },
-  input: { width: "100%", border: "1px solid #cbd5e1", boxSizing: "border-box", outline: "none", transition: "all 0.2s ease", color: "#0f172a" },
+  input: { width: "100%", border: "1px solid #f9a8d4", boxSizing: "border-box", outline: "none", transition: "all 0.2s ease", color: "#0f172a" },
   infoText: { color: "#475569", lineHeight: "1.5", margin: 0 },
-  payBtn: { width: "100%", background: "linear-gradient(135deg, #023e8a, #0077b6)", color: "white", border: "none", fontWeight: "800", cursor: "pointer", boxShadow: "0 4px 12px rgba(2,62,138,0.15)" },
+  payBtn: { width: "100%", background: "linear-gradient(135deg, #ec4899, #f472b6)", color: "white", border: "none", fontWeight: "800", cursor: "pointer", boxShadow: "0 4px 12px rgba(236,72,153,0.15)" },
   oxxoTicket: { background: "#fff", padding: "4px", borderRadius: "12px", boxSizing: "border-box", width: "100%" },
   badgeEfectivo: { background: "#fef3c7", color: "#d97706", borderRadius: "50px", fontWeight: "800" },
-  barcodeContainer: { display: "flex", flexDirection: "column", alignItems: "center", background: "#f8fafc", borderRadius: "12px", boxSizing: "border-box", width: "100%", border: "1px solid #e2e8f0" },
+  barcodeContainer: { display: "flex", flexDirection: "column", alignItems: "center", background: "#fff7fb", borderRadius: "12px", boxSizing: "border-box", width: "100%", border: "1px solid #f5d7e5" },
   barcodeLines: { fontFamily: "'Courier New', Courier, monospace", fontWeight: "100", letterSpacing: "-1px", color: "#0f172a", lineHeight: 1, margin: 0, textAlign: "center", width: "100%", overflow: "hidden" }
 };

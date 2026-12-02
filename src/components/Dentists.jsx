@@ -77,7 +77,7 @@ function Dentists() {
             textAlign: isMobile ? "center" : "left"
           }} className="mv-card">
             <div style={styles.mvIconCircle}>
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0077b6" strokeWidth="2.5">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ec4899" strokeWidth="2.5">
                 <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
               </svg>
             </div>
@@ -97,7 +97,7 @@ function Dentists() {
             textAlign: isMobile ? "center" : "left"
           }} className="mv-card">
             <div style={styles.mvIconCircle}>
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0077b6" strokeWidth="2.5">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ec4899" strokeWidth="2.5">
                 <circle cx="12" cy="12" r="10"></circle>
                 <circle cx="12" cy="12" r="3"></circle>
               </svg>
@@ -118,7 +118,6 @@ function Dentists() {
           gap: isMobile ? "50px" : "60px"
         }}>
           
-          {/* COLUMNA A: TEXTO DE PROPUESTA DE VALOR */}
           <div style={{
             ...styles.heroContent,
             textAlign: isMobile ? "center" : "left"
@@ -139,7 +138,6 @@ function Dentists() {
               de especialistas garantiza una experiencia segura, ordenada y confortable.
             </p>
             
-            {/* Contenedor de ventajas clave */}
             <div style={styles.features}>
               <div style={{
                 ...styles.featureItem,
@@ -147,7 +145,7 @@ function Dentists() {
                 textAlign: isMobile ? "center" : "left"
               }} className="feature-card">
                 <div style={styles.iconCircle}>
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0077b6" strokeWidth="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ec4899" strokeWidth="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
                 </div>
                 <div>
                   <h4 style={styles.featureTitle}>Diagnóstico Preciso</h4>
@@ -161,7 +159,7 @@ function Dentists() {
                 textAlign: isMobile ? "center" : "left"
               }} className="feature-card">
                 <div style={styles.iconCircle}>
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0077b6" strokeWidth="2.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#ec4899" strokeWidth="2.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>
                 </div>
                 <div>
                   <h4 style={styles.featureTitle}>Cuidado Paciente-Céntrico</h4>
@@ -171,7 +169,6 @@ function Dentists() {
             </div>
           </div>
 
-          {/* COLUMNA B: GRILLA DEL EQUIPO DE ODONTÓLOGOS */}
           <div style={{
             ...styles.teamGrid,
             flexDirection: isMobile ? "column" : "row",
@@ -214,8 +211,8 @@ function Dentists() {
           transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
         }
         .dentist-card:hover {
-          box-shadow: 0 40px 70px rgba(1, 42, 74, 0.12) !important;
-          border-color: #00b4d8 !important;
+          box-shadow: 0 40px 70px rgba(76, 29, 57, 0.12) !important;
+          border-color: #f472b6 !important;
           background: #ffffff !important;
           transform: ${isMobile ? "translateY(-6px) !important" : "translateY(20px) !important"}; /* Adaptado al desfase vertical original en desktop */
         }
@@ -231,8 +228,8 @@ function Dentists() {
         .mv-card { transition: all 0.4s ease; }
         .mv-card:hover { 
           transform: translateY(-5px); 
-          box-shadow: 0 25px 50px rgba(0, 119, 182, 0.08); 
-          border-color: rgba(0, 180, 216, 0.3) !important; 
+          box-shadow: 0 25px 50px rgba(236, 72, 153, 0.08); 
+          border-color: rgba(244, 114, 182, 0.3) !important; 
         }
       `}</style>
     </section>
@@ -241,7 +238,7 @@ function Dentists() {
 
 const styles = {
   container: {
-    background: "#f8fbfd", 
+    background: "#fff7fb", 
     position: "relative",
     overflow: "hidden",
     fontFamily: "'Inter', sans-serif",
@@ -251,7 +248,7 @@ const styles = {
     position: "absolute",
     width: "500px",
     height: "500px",
-    background: "rgba(144, 224, 239, 0.12)",
+    background: "rgba(251, 113, 133, 0.12)",
     borderRadius: "50%",
     top: "10%",
     right: "-100px",
@@ -262,7 +259,7 @@ const styles = {
     position: "absolute",
     width: "400px",
     height: "400px",
-    background: "rgba(0, 119, 182, 0.05)",
+    background: "rgba(236, 72, 153, 0.05)",
     borderRadius: "50%",
     bottom: "-50px",
     left: "-100px",
@@ -286,7 +283,7 @@ const styles = {
     alignItems: "center"
   },
   introSubtitle: {
-    color: "#0077b6",
+    color: "#be185d",
     fontSize: "0.85rem",
     fontWeight: "800",
     textTransform: "uppercase",
@@ -297,7 +294,7 @@ const styles = {
     fontSize: "clamp(1.9rem, 4.2vw, 2.8rem)",
     fontWeight: "900",
     lineHeight: "1.25",
-    color: "#012a4a",
+    color: "#4c1d39",
     margin: "0 0 22px 0",
     letterSpacing: "-0.8px"
   },
@@ -309,7 +306,7 @@ const styles = {
   introDivider: {
     width: "60px",
     height: "3px",
-    background: "rgba(0, 180, 216, 0.25)",
+    background: "rgba(244, 114, 182, 0.25)",
     borderRadius: "10px"
   },
   mvContainer: {
@@ -319,7 +316,7 @@ const styles = {
   },
   mvCard: {
     background: "rgba(255, 255, 255, 0.95)",
-    border: "1px solid rgba(0, 180, 216, 0.12)",
+    border: "1px solid rgba(244, 114, 182, 0.12)",
     borderRadius: "24px",
     boxShadow: "0 10px 35px rgba(0,0,0,0.01)",
     boxSizing: "border-box",
@@ -330,7 +327,7 @@ const styles = {
     width: "52px",
     height: "52px",
     borderRadius: "16px",
-    background: "rgba(0, 180, 216, 0.08)",
+    background: "rgba(244, 114, 182, 0.08)",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
@@ -340,7 +337,7 @@ const styles = {
   mvTitle: {
     fontSize: "1.35rem",
     fontWeight: "800",
-    color: "#012a4a",
+    color: "#4c1d39",
     margin: "0 0 12px 0",
     letterSpacing: "-0.5px"
   },
@@ -360,11 +357,11 @@ const styles = {
   lineaAcento: {
     width: "70px",
     height: "5px",
-    background: "#00b4d8", 
+    background: "#f472b6", 
     borderRadius: "10px"
   },
   subtitle: {
-    color: "#0077b6",
+    color: "#be185d",
     fontSize: "0.85rem",
     fontWeight: "800",
     textTransform: "uppercase",
@@ -375,10 +372,10 @@ const styles = {
     fontWeight: "900",
     lineHeight: "1.2",
     margin: "12px 0 24px 0",
-    color: "#012a4a",
+    color: "#4c1d39",
     letterSpacing: "-1px"
   },
-  highlight: { color: "#00b4d8" },
+  highlight: { color: "#f472b6" },
   text: {
     fontSize: "1.02rem",
     lineHeight: "1.65",
@@ -393,21 +390,21 @@ const styles = {
     background: "rgba(255,255,255,0.8)",
     padding: "20px",
     borderRadius: "22px",
-    border: "1px solid rgba(0, 180, 216, 0.08)",
+    border: "1px solid rgba(244, 114, 182, 0.08)",
     boxSizing: "border-box"
   },
   iconCircle: {
     width: "48px",
     height: "48px",
     borderRadius: "14px",
-    background: "rgba(0, 180, 216, 0.08)",
+    background: "rgba(244, 114, 182, 0.08)",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
     flexShrink: 0,
     marginBottom: "4px"
   },
-  featureTitle: { margin: "0 0 6px 0", fontSize: "1.05rem", color: "#012a4a", fontWeight: "800" },
+  featureTitle: { margin: "0 0 6px 0", fontSize: "1.05rem", color: "#4c1d39", fontWeight: "800" },
   featureText: { margin: 0, fontSize: "0.92rem", color: "#64748b", lineHeight: "1.45" },
   teamGrid: {
     display: "flex",
@@ -418,7 +415,7 @@ const styles = {
     background: "#ffffff",
     borderRadius: "28px",
     boxShadow: "0 12px 45px rgba(0,0,0,0.03)",
-    border: "1px solid rgba(0, 180, 216, 0.06)",
+    border: "1px solid rgba(244, 114, 182, 0.06)",
     overflow: "hidden",
     flexShrink: 0,
     boxSizing: "border-box"
@@ -426,10 +423,12 @@ const styles = {
   imageWrapper: { height: "280px", overflow: "hidden", background: "#f1f5f9" },
   image: { width: "100%", height: "100%", objectFit: "cover", transition: "transform 0.6s cubic-bezier(0.16, 1, 0.3, 1)" },
   cardInfo: { padding: "24px 18px", textAlign: "center" },
-  cardName: { color: "#012a4a", fontSize: "1.2rem", margin: "0 0 4px 0", fontWeight: "900" },
-  cardRole: { color: "#00b4d8", fontSize: "0.85rem", fontWeight: "800", textTransform: "uppercase", letterSpacing: "0.6px" },
-  divider: { height: "2px", background: "rgba(0, 180, 216, 0.15)", margin: "14px auto", width: "25px" },
-  cardSpecialty: { color: "#64748b", fontSize: "0.85rem", fontWeight: "600" }
+  cardName: { color: "#4c1d39", fontSize: "1.2rem", margin: "0 0 4px 0", fontWeight: "900" },
+  cardRole: { color: "#ec4899", fontSize: "0.85rem", fontWeight: "800", textTransform: "uppercase", letterSpacing: "0.6px" },
+  divider: { width: "42px", height: "3px", background: "#f9a8d4", borderRadius: "999px", margin: "10px auto" },
+  cardSpecialty: { margin: 0, color: "#475569", fontSize: "0.93rem", fontWeight: "500" },
+  
+  // keep rest unchanged
 };
 
 export default Dentists;

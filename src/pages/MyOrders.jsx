@@ -203,8 +203,8 @@ function MyOrders() {
                         onClick={() => setExpandedId(expandedId === compra.id ? null : compra.id)}
                         style={{
                           ...styles.btnExpand,
-                          backgroundColor: expandedId === compra.id ? "#023e8a" : "rgba(2, 62, 138, 0.05)",
-                          color: expandedId === compra.id ? "white" : "#023e8a"
+                          backgroundColor: expandedId === compra.id ? "#4c1d39" : "rgba(236, 72, 153, 0.08)",
+                          color: expandedId === compra.id ? "white" : "#4c1d39"
                         }}
                       >
                         {expandedId === compra.id ? "Ocultar desglose" : "Ver artículos y orden de entrega"}
@@ -236,7 +236,7 @@ function MyOrders() {
         }
         .spinner {
           width: 40px; height: 40px; border: 4px solid #f3f3f3;
-          border-top: 4px solid #00b4d8; border-radius: 50%;
+          border-top: 4px solid #ec4899; border-radius: 50%;
           animation: spin 1s linear infinite;
         }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
@@ -246,63 +246,63 @@ function MyOrders() {
 }
 
 const styles = {
-  pageWrapper: { minHeight: "100vh", backgroundColor: "#f8fbff", fontFamily: "'Inter', sans-serif", boxSizing: "border-box" },
+  pageWrapper: { minHeight: "100vh", backgroundColor: "#fffafc", fontFamily: "'Inter', sans-serif", boxSizing: "border-box" },
   container: { maxWidth: "1200px", margin: "0 auto", boxSizing: "border-box" },
   header: { textAlign: "left" },
-  topBadge: { color: "#00b4d8", fontWeight: "800", fontSize: "12px", textTransform: "uppercase", letterSpacing: "2px" },
-  mainTitle: { color: "#023e8a", fontWeight: "900", margin: "10px 0", lineHeight: "1.1" },
-  textBlue: { color: "#00b4d8" },
+  topBadge: { color: "#ec4899", fontWeight: "800", fontSize: "12px", textTransform: "uppercase", letterSpacing: "2px" },
+  mainTitle: { color: "#4c1d39", fontWeight: "900", margin: "10px 0", lineHeight: "1.1" },
+  textBlue: { color: "#f472b6" },
   subtitle: { color: "#64748b", maxWidth: "500px" },
   grid: { display: "flex", flexDirection: "column", gap: "30px" },
   
   card: {
     display: "flex", backgroundColor: "white", borderRadius: "40px", overflow: "hidden",
-    boxShadow: "0 20px 50px rgba(2, 62, 138, 0.06)", border: "1px solid rgba(255, 255, 255, 0.8)",
+    boxShadow: "0 20px 50px rgba(76, 29, 57, 0.06)", border: "1px solid rgba(255, 255, 255, 0.8)",
     animation: "slideUp 0.6s ease forwards", boxSizing: "border-box"
   },
   
   ticketSection: {
-    backgroundColor: "#0a2540", color: "white",
+    backgroundColor: "#4c1d39", color: "white",
     display: "flex", alignItems: "center", justifyContent: "center", textAlign: "center", boxSizing: "border-box"
   },
   bigDate: { display: "flex", flexDirection: "column", lineHeight: "1.2" },
   dateNum: { fontWeight: "900", lineHeight: "1" },
-  dateMonth: { fontSize: "1.2rem", fontWeight: "800", color: "#00b4d8" },
-  divider: { width: "30px", height: "4px", backgroundColor: "#00b4d8", margin: "20px 0", borderRadius: "10px" },
+  dateMonth: { fontSize: "1.2rem", fontWeight: "800", color: "#f9a8d4" },
+  divider: { width: "30px", height: "4px", backgroundColor: "#f9a8d4", margin: "20px 0", borderRadius: "10px" },
   methodInfo: { fontWeight: "700", fontSize: "0.95rem" },
 
   mainInfo: { flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-between", minWidth: "280px", boxSizing: "border-box" },
   serviceHeader: { display: "flex", justifyContent: "space-between", marginBottom: "25px", boxSizing: "border-box" },
-  serviceName: { color: "#023e8a", fontWeight: "800", margin: 0 },
+  serviceName: { color: "#4c1d39", fontWeight: "800", margin: 0 },
   statusChip: { padding: "6px 16px", borderRadius: "100px", fontSize: "12px", fontWeight: "900", textTransform: "uppercase", whiteSpace: "nowrap" },
   
   detailsRow: { display: "flex", marginBottom: "30px", flexWrap: "wrap", boxSizing: "border-box" },
   patientBox: { flex: 1, minWidth: "140px" },
   sedeBox: { flex: 2, minWidth: "200px" }, 
   label: { fontSize: "11px", fontWeight: "800", color: "#94a3b8", letterSpacing: "1.5px", textTransform: "uppercase" },
-  value: { fontSize: "1.4rem", fontWeight: "900", color: "#00b4d8", display: "block", marginTop: "5px" },
+  value: { fontSize: "1.4rem", fontWeight: "900", color: "#ec4899", display: "block", marginTop: "5px" },
   
   sedeValue: { 
     fontWeight: "800", 
-    color: "#023e8a", 
+    color: "#4c1d39", 
     display: "block", 
     marginTop: "5px",
-    borderLeft: "4px solid #00b4d8",
+    borderLeft: "4px solid #f472b6",
     paddingLeft: "15px"
   },
 
   expandedContent: { marginBottom: "25px", animation: "slideUp 0.3s ease", boxSizing: "border-box" },
-  instructionCard: { backgroundColor: "#f8fafc", borderRadius: "30px", border: "1px solid #e2e8f0", boxSizing: "border-box" },
-  instrTitle: { color: "#0a2540", margin: "0 0 15px 0", fontSize: "14px", fontWeight: "900", textTransform: "uppercase", letterSpacing: "0.5px" },
-  productItemRow: { display: 'flex', justifyContent: 'space-between', padding: '10px 15px', background: '#ffffff', borderRadius: '12px', border: '1px solid #edf2f7', fontSize: '14px', color: '#2d3748', boxSizing: "border-box" },
+  instructionCard: { backgroundColor: "#fff7fb", borderRadius: "30px", border: "1px solid #f5d7e5", boxSizing: "border-box" },
+  instrTitle: { color: "#4c1d39", margin: "0 0 15px 0", fontSize: "14px", fontWeight: "900", textTransform: "uppercase", letterSpacing: "0.5px" },
+  productItemRow: { display: 'flex', justifyContent: 'space-between', padding: '10px 15px', background: '#ffffff', borderRadius: '12px', border: '1px solid #f9dbea', fontSize: '14px', color: '#2d3748', boxSizing: "border-box" },
   instrGrid: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "15px" },
-  instrItem: { fontSize: "13px", color: "#475569", lineHeight: "1.5", backgroundColor: "white", padding: "12px", borderRadius: "15px", border: '1px solid #edf2f7', boxSizing: "border-box" },
+  instrItem: { fontSize: "13px", color: "#475569", lineHeight: "1.5", backgroundColor: "white", padding: "12px", borderRadius: "15px", border: '1px solid #f9dbea', boxSizing: "border-box" },
 
   btnExpand: { padding: "18px", borderRadius: "20px", border: "none", fontWeight: "800", cursor: "pointer", transition: "all 0.3s" },
   
   emptyState: { textAlign: "center", backgroundColor: "white", width: "100%", boxSizing: "border-box" },
   emptyCircle: { fontSize: "4rem", marginBottom: "20px" },
-  primaryBtn: { display: "inline-block", backgroundColor: "#00b4d8", color: "white", padding: "20px 40px", borderRadius: "100px", textDecoration: "none", fontWeight: "800" },
+  primaryBtn: { display: "inline-block", backgroundColor: "#ec4899", color: "white", padding: "20px 40px", borderRadius: "100px", textDecoration: "none", fontWeight: "800" },
   loaderContainer: { display: "flex", justifyContent: "center", padding: "100px" }
 };
 

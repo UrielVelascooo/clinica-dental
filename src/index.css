@@ -1,14 +1,14 @@
 /* --- CONFIGURACIÓN GLOBAL Y VARIABLES --- */
 :root {
   --text: #6b6375;
-  --text-h: #08060d;
+  --text-h: #2b1023;
   --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
+  --border: #f5d9ea;
+  --code-bg: #fff5fb;
+  --accent: #ec4899;
+  --accent-bg: rgba(236, 72, 153, 0.1);
+  --accent-border: rgba(236, 72, 153, 0.45);
+  --social-bg: rgba(249, 231, 245, 0.6);
   --shadow: rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
 
   --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
@@ -33,15 +33,15 @@
 /* --- SOPORTE NATIVO PARA MODO OSCURO --- */
 @media (prefers-color-scheme: dark) {
   :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
+    --text: #d6b2c7;
+    --text-h: #fff1f7;
+    --bg: #1e1116;
+    --border: #4c2338;
+    --code-bg: #2c1822;
+    --accent: #f9a8d4;
+    --accent-bg: rgba(249, 168, 212, 0.15);
+    --accent-border: rgba(249, 168, 212, 0.5);
+    --social-bg: rgba(67, 34, 48, 0.5);
     --shadow: rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
   }
 
@@ -140,7 +140,7 @@ code {
   width: 100%;
   justify-content: space-between;
   align-items: center;
-  background-color: #0a2540;
+  background-color: #4c1d39;
   color: white;
   position: sticky;
   top: 0;
@@ -192,7 +192,7 @@ code {
 }
 
 .hero-overlay {
-  background-color: rgba(10, 37, 64, 0.7);
+  background-color: rgba(76, 29, 57, 0.7);
   padding: 32px;
   border-radius: 12px;
 

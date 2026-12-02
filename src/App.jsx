@@ -15,6 +15,7 @@ import Contact from "./components/Contact";
 import Login from "./components/Login";
 import Whatsapp from "./components/Whatsapp";
 import Footer from "./components/Footer";
+import ScrollToSection from "./components/ScrollToSection";
 import ServiceDetail from "./components/ServiceDetail";
 import MyAppointments from "./pages/MyAppointments";
 import MyOrders from "./pages/MyOrders"; 
@@ -75,9 +76,9 @@ function VistaCarrito() {
   if (cart.length === 0) {
     return (
       <div style={{ padding: isMobile ? "120px 20px 80px" : "160px 40px 100px", maxWidth: "800px", margin: "0 auto", textAlign: 'center', boxSizing: "border-box" }}>
-        <h1 style={{ color: "#023e8a", fontSize: isMobile ? "2rem" : "2.5rem", fontWeight: "900" }}>Tu Carrito está vacío</h1>
+        <h1 style={{ color: "#4c1d39", fontSize: isMobile ? "2rem" : "2.5rem", fontWeight: "900" }}>Tu Carrito está vacío</h1>
         <p style={{ color: "#666", marginTop: "15px", marginBottom: "30px" }}>Parece que aún no has agregado productos del catálogo.</p>
-        <Link to="/tienda" style={{ backgroundColor: "#00b4d8", color: "white", padding: "12px 30px", borderRadius: "50px", textDecoration: "none", fontWeight: "700", display: "inline-block" }}>
+        <Link to="/tienda" style={{ backgroundColor: "#ec4899", color: "white", padding: "12px 30px", borderRadius: "50px", textDecoration: "none", fontWeight: "700", display: "inline-block" }}>
           Ir a la Tienda
         </Link>
       </div>
@@ -95,7 +96,7 @@ function VistaCarrito() {
 
   return (
     <div style={{ padding: isMobile ? "100px 16px 60px" : "140px 20px 80px", maxWidth: "1000px", margin: "0 auto", boxSizing: "border-box" }}>
-      <h1 style={{ color: "#023e8a", fontSize: isMobile ? "1.8rem" : "2.3rem", fontWeight: "900", marginBottom: isMobile ? "25px" : "40px" }}> Tu Carrito de Compras </h1>
+      <h1 style={{ color: "#4c1d39", fontSize: isMobile ? "1.8rem" : "2.3rem", fontWeight: "900", marginBottom: isMobile ? "25px" : "40px" }}> Tu Carrito de Compras </h1>
       
       <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
         {cart.map((item) => (
@@ -107,7 +108,7 @@ function VistaCarrito() {
             backgroundColor: "white", 
             padding: isMobile ? "16px" : "20px", 
             borderRadius: "20px", 
-            border: "1px solid #e2e8f0", 
+            border: "1px solid #f1d2e6", 
             boxShadow: "0 4px 15px rgba(0,0,0,0.02)",
             gap: isMobile ? "15px" : "0px",
             boxSizing: "border-box"
@@ -119,8 +120,8 @@ function VistaCarrito() {
                 style={{ width: isMobile ? "60px" : "70px", height: isMobile ? "60px" : "70px", borderRadius: "12px", objectFit: "cover" }} 
               />
               <div>
-                <h3 style={{ color: "#023e8a", fontSize: "1.1rem", margin: "0 0 5px 0", fontWeight: "800" }}>{item.name}</h3>
-                <p style={{ color: "#00b4d8", fontWeight: "700", margin: 0 }}>${item.price}.00 c/u</p>
+                <h3 style={{ color: "#4c1d39", fontSize: "1.1rem", margin: "0 0 5px 0", fontWeight: "800" }}>{item.name}</h3>
+                <p style={{ color: "#ec4899", fontWeight: "700", margin: 0 }}>${item.price}.00 c/u</p>
               </div>
             </div>
 
@@ -129,17 +130,17 @@ function VistaCarrito() {
               alignItems: "center", 
               justifyContent: isMobile ? "space-between" : "center",
               gap: "15px", 
-              backgroundColor: "#f8fafc", 
+              backgroundColor: "#fff7fb", 
               padding: "8px 16px", 
               borderRadius: "50px", 
-              border: "1px solid #e2e8f0" 
+              border: "1px solid #f5d7e5" 
             }}>
               <button 
                 onClick={() => removeFromCart(item.id)} 
                 style={{ 
                   background: "none", 
                   border: "none", 
-                  color: item.quantity > 1 ? "#64748b" : "#cbd5e1", 
+                  color: item.quantity > 1 ? "#7c2d12" : "#f9a8d4", 
                   fontWeight: "bold", 
                   cursor: item.quantity > 1 ? "pointer" : "not-allowed", 
                   fontSize: "1.2rem", 
@@ -150,14 +151,14 @@ function VistaCarrito() {
                 -
               </button>
               
-              <span style={{ fontWeight: "800", color: "#023e8a", minWidth: "20px", textAlign: "center" }}>{item.quantity}</span>
+              <span style={{ fontWeight: "800", color: "#4c1d39", minWidth: "20px", textAlign: "center" }}>{item.quantity}</span>
               
-              <button onClick={() => addToCart(item)} style={{ background: "none", border: "none", color: "#64748b", fontWeight: "bold", cursor: "pointer", fontSize: "1.2rem", padding: "0 10px" }}>+</button>
+              <button onClick={() => addToCart(item)} style={{ background: "none", border: "none", color: "#be185d", fontWeight: "bold", cursor: "pointer", fontSize: "1.2rem", padding: "0 10px" }}>+</button>
             </div>
 
             <div style={{ textAlign: isMobile ? "left" : "right", display: "flex", flexDirection: isMobile ? "row-reverse" : "column", justifyContent: isMobile ? "space-between" : "center", alignItems: isMobile ? "center" : "flex-end" }}>
-              <p style={{ fontSize: "1.2rem", fontWeight: "900", color: "#023e8a", margin: "0" }}>${item.price * item.quantity}.00</p>
-              <button onClick={() => removeFromCart(item.id, true)} style={{ background: "none", border: "none", color: "#ef4444", fontSize: "0.85rem", fontWeight: "700", cursor: "pointer", textDecoration: "underline", padding: 0 }}>Eliminar</button>
+              <p style={{ fontSize: "1.2rem", fontWeight: "900", color: "#4c1d39", margin: "0" }}>${item.price * item.quantity}.00</p>
+              <button onClick={() => removeFromCart(item.id, true)} style={{ background: "none", border: "none", color: "#e11d48", fontSize: "0.85rem", fontWeight: "700", cursor: "pointer", textDecoration: "underline", padding: 0 }}>Eliminar</button>
             </div>
           </div>
         ))}
@@ -165,9 +166,9 @@ function VistaCarrito() {
         <div style={{ 
           marginTop: "20px", 
           padding: isMobile ? "20px" : "30px", 
-          backgroundColor: "#f8fafc", 
+          backgroundColor: "#fff7fb", 
           borderRadius: "24px", 
-          border: "1px solid #e2e8f0", 
+          border: "1px solid #f5d7e5", 
           display: "flex", 
           flexDirection: isMobile ? "column-reverse" : "row",
           justifyContent: "space-between", 
@@ -175,19 +176,19 @@ function VistaCarrito() {
           gap: isMobile ? "25px" : "0px",
           boxSizing: "border-box"
         }}>
-          <button onClick={clearCart} style={{ backgroundColor: "transparent", color: "#64748b", border: "1px solid #cbd5e1", padding: "12px 20px", borderRadius: "50px", fontWeight: "700", cursor: "pointer" }}>
+          <button onClick={clearCart} style={{ backgroundColor: "transparent", color: "#7c2d12", border: "1px solid #f9a8d4", padding: "12px 20px", borderRadius: "50px", fontWeight: "700", cursor: "pointer" }}>
             Vaciar Carrito
           </button>
           
           <div style={{ textAlign: isMobile ? "center" : "right" }}>
-            <h3 style={{ margin: "0 0 10px 0", color: "#64748b", fontSize: "1.1rem" }}>Total Estimado:</h3>
-            <span style={{ fontSize: "2.2rem", fontWeight: "900", color: "#023e8a", display: "block", marginBottom: "15px" }}>${getCartTotal()}.00</span>
+            <h3 style={{ margin: "0 0 10px 0", color: "#7c2d12", fontSize: "1.1rem" }}>Total Estimado:</h3>
+            <span style={{ fontSize: "2.2rem", fontWeight: "900", color: "#4c1d39", display: "block", marginBottom: "15px" }}>${getCartTotal()}.00</span>
             
             <button 
               onClick={handleProcederAlPago} 
-              style={{ backgroundColor: "#023e8a", color: "white", border: "none", display: "block", width: isMobile ? "100%" : "auto", padding: "14px 40px", borderRadius: "50px", fontWeight: "800", fontSize: "1rem", cursor: "pointer", boxShadow: "0 4px 15px rgba(2, 62, 138, 0.3)", transition: "all 0.2s ease" }}
-              onMouseEnter={(e) => e.currentTarget.style.background = "#00b4d8"}
-              onMouseLeave={(e) => e.currentTarget.style.background = "#023e8a"}
+              style={{ backgroundColor: "#ec4899", color: "white", border: "none", display: "block", width: isMobile ? "100%" : "auto", padding: "14px 40px", borderRadius: "50px", fontWeight: "800", fontSize: "1rem", cursor: "pointer", boxShadow: "0 4px 15px rgba(236, 72, 153, 0.3)", transition: "all 0.2s ease" }}
+              onMouseEnter={(e) => e.currentTarget.style.background = "#f472b6"}
+              onMouseLeave={(e) => e.currentTarget.style.background = "#ec4899"}
             >
               Proceder al Pago
             </button>
@@ -250,6 +251,7 @@ function App() {
       <CartProvider>
         <Router>
           <ScrollToTop />
+          <ScrollToSection />
           
           <Navbar />
           

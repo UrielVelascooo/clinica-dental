@@ -1,9 +1,27 @@
 // src/pages/MisCitas.jsx
 import { useEffect, useState } from "react";
 import { db } from "../firebaseConfig";
-import { collection, query, where, getDocs } from "firebase/firestore";
+import { collection, query, where, getDocs, doc, updateDoc } from "firebase/firestore";
 import { useAuth } from "../context/AuthContext";
 import { Link } from "react-router-dom";
+
+const obtenerEstadoCita = (cita) => {
+  const estadoOriginal = (cita.estado || cita.status || "pendiente").toLowerCase();
+
+  if (estadoOriginal === "cancelada") return "cancelada";
+
+  const fechaCita = cita.fecha || cita.date;
+  if (!fechaCita) return estadoOriginal;
+
+  const horaFinal = cita.horaFin || cita.hora || cita.time || "23:59";
+  const fechaFinal = new Date(`${fechaCita}T${horaFinal}:00`);
+
+  if (!Number.isNaN(fechaFinal.getTime()) && fechaFinal < new Date()) {
+    return "realizada";
+  }
+
+  return estadoOriginal;
+};
 
 function MyAppointments() {
   const { user } = useAuth();
@@ -31,13 +49,33 @@ function MyAppointments() {
             docs.push({ id: doc.id, ...data });
           });
 
-          docs.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-          setCitas(docs);
+          const citasPorActualizar = docs.filter(cita => obtenerEstadoCita(cita) === "realizada" && (cita.estado || cita.status || "").toLowerCase() !== "realizada");
+          await Promise.all(citasPorActualizar.map(cita => updateDoc(doc(db, "citas", cita.id), {
+            estado: "realizada",
+            status: "realizada",
+            fechaRealizadaAt: new Date().toISOString()
+          })));
+
+          const citasActualizadas = docs.map(cita => {
+            if (obtenerEstadoCita(cita) === "realizada") {
+              return { ...cita, estado: "realizada", status: "realizada" };
+            }
+            return cita;
+          });
+
+          citasActualizadas.sort((a, b) => {
+            const fechaA = typeof a.createdAt?.toDate === "function" ? a.createdAt.toDate() : new Date(a.createdAt || 0);
+            const fechaB = typeof b.createdAt?.toDate === "function" ? b.createdAt.toDate() : new Date(b.createdAt || 0);
+            return fechaB - fechaA;
+          });
+          setCitas(citasActualizadas);
         } catch (error) {
           console.error("Error cargando citas del usuario:", error);
         } finally {
           setLoading(false);
         }
+      } else {
+        setLoading(false);
       }
     };
     fetchCitas();
@@ -74,15 +112,17 @@ function MyAppointments() {
                 const mes = fechaCita ? fechaObj.toLocaleDateString('es-ES', { month: 'short' }).toUpperCase() : "ND";
                 const diaSemana = fechaCita ? fechaObj.toLocaleDateString('es-ES', { weekday: 'long' }) : "Fecha no asignada";
 
-                const estadoReal = (String(cita.estado || '').toLowerCase() === 'cancelada' || String(cita.status || '').toLowerCase() === 'cancelada') 
-                  ? 'cancelada' 
-                  : (cita.estado || cita.status || 'pendiente');
+                const estadoReal = obtenerEstadoCita(cita);
 
                 let chipColor = '#10b981'; 
                 let chipBg = '#f0fdf4';
                 let chipShadow = '0 0 15px rgba(16, 185, 129, 0.3)';
 
-                if (estadoReal === 'cancelada') {
+                if (estadoReal === 'realizada') {
+                  chipColor = '#059669';
+                  chipBg = '#ecfdf5';
+                  chipShadow = '0 0 15px rgba(5, 150, 105, 0.25)';
+                } else if (estadoReal === 'cancelada') {
                   chipColor = '#ef4444'; 
                   chipBg = '#fef2f2';
                   chipShadow = '0 0 15px rgba(239, 68, 68, 0.3)';
@@ -91,9 +131,9 @@ function MyAppointments() {
                   chipBg = '#ffedd5';
                   chipShadow = '0 0 15px rgba(234, 88, 12, 0.3)';
                 } else if (estadoReal === 'pendiente') {
-                  chipColor = '#00b4d8'; 
-                  chipBg = '#e0f2fe';
-                  chipShadow = '0 0 15px rgba(0, 180, 216, 0.3)';
+                  chipColor = '#ec4899'; 
+                  chipBg = '#fdf2f8';
+                  chipShadow = '0 0 15px rgba(236, 72, 153, 0.25)';
                 }
 
                 return (
@@ -136,9 +176,16 @@ function MyAppointments() {
                         alignItems: isMobile ? "flex-end" : "center"
                       }}>
                         <span style={styles.dayName}>{diaSemana}</span>
-                        <span style={{ fontSize: "14px", color: isMobile ? "#67e8f9" : "#00b4d8", fontWeight: "bold", marginTop: "4px" }}>
-                          {cita.hora || cita.time || "Pendiente"}
+                        <span style={{ fontSize: "14px", color: isMobile ? "#fbcfe8" : "#f9a8d4", fontWeight: "bold", marginTop: "4px" }}>
+                          {cita.hora || cita.time
+                            ? `${cita.hora || cita.time}${cita.horaFin ? ` - ${cita.horaFin}` : ""}`
+                            : "Pendiente"}
                         </span>
+                        {cita.duracionMinutos && (
+                          <span style={{ fontSize: "11px", color: "#fbcfe8", marginTop: "3px" }}>
+                            {cita.duracionMinutos} min aprox.
+                          </span>
+                        )}
                       </div>
                     </div>
 
@@ -213,7 +260,7 @@ function MyAppointments() {
             ) : (
               <div style={{ textAlign: "center", padding: "40px", color: "#64748b" }}>
                 <p>No tienes citas registradas actualmente.</p>
-                <Link to="/agendar" style={{ color: "#00b4d8", fontWeight: "bold", textDecoration: "none" }}>Agendar una cita ahora</Link>
+                <Link to="/agendar" style={{ color: "#ec4899", fontWeight: "bold", textDecoration: "none" }}>Agendar una cita ahora</Link>
               </div>
             )}
           </div>
@@ -224,17 +271,17 @@ function MyAppointments() {
 }
 
 const styles = {
-  pageWrapper: { minHeight: "100vh", backgroundColor: "#f8fafc", boxSizing: "border-box" },
+  pageWrapper: { minHeight: "100vh", backgroundColor: "#fffafc", boxSizing: "border-box" },
   container: { maxWidth: "900px", margin: "0 auto", fontFamily: "'Inter', sans-serif", boxSizing: "border-box" },
   header: { marginBottom: "40px", textAlign: "center" },
-  topBadge: { fontSize: "11px", fontWeight: "700", color: "#00b4d8", textTransform: "uppercase", letterSpacing: "1px" },
-  mainTitle: { fontWeight: "900", color: "#023e8a", margin: "10px 0", lineHeight: "1.2" },
-  textBlue: { color: "#00b4d8" },
+  topBadge: { fontSize: "11px", fontWeight: "700", color: "#ec4899", textTransform: "uppercase", letterSpacing: "1px" },
+  mainTitle: { fontWeight: "900", color: "#4c1d39", margin: "10px 0", lineHeight: "1.2" },
+  textBlue: { color: "#f472b6" },
   subtitle: { color: "#64748b", fontSize: "16px" },
   loaderContainer: { display: "flex", justifyContent: "center", padding: "60px" },
   grid: { display: "flex", flexDirection: "column", gap: "20px" },
-  card: { display: "flex", backgroundColor: "white", borderRadius: "20px", overflow: "hidden", boxShadow: "0 10px 30px rgba(2, 62, 138, 0.05)", border: "1px solid #edf2f7", cursor: "pointer", transition: "transform 0.2s", boxSizing: "border-box" },
-  dateSection: { backgroundColor: "#023e8a", color: "white", display: "flex", alignItems: "center", textAlign: "center", boxSizing: "border-box" },
+  card: { display: "flex", backgroundColor: "white", borderRadius: "20px", overflow: "hidden", boxShadow: "0 10px 30px rgba(76, 29, 57, 0.05)", border: "1px solid #f9dbea", cursor: "pointer", transition: "transform 0.2s", boxSizing: "border-box" },
+  dateSection: { backgroundColor: "#4c1d39", color: "white", display: "flex", alignItems: "center", textAlign: "center", boxSizing: "border-box" },
   bigDate: { display: "flex" },
   dateNum: { fontSize: "2rem", fontWeight: "900", lineHeight: "1" },
   dateMonth: { fontWeight: "700", opacity: 0.8, textTransform: "uppercase" },
@@ -243,19 +290,19 @@ const styles = {
   dayName: { fontSize: "11px", textTransform: "uppercase", opacity: 0.7, letterSpacing: "0.5px", whiteSpace: "nowrap" },
   mainInfo: { flex: 1, display: "flex", flexDirection: "column", gap: "15px", boxSizing: "border-box" },
   serviceHeader: { display: "flex", width: "100%", boxSizing: "border-box" },
-  serviceName: { margin: 0, color: "#023e8a", fontSize: "1.3rem", fontWeight: "800" },
+  serviceName: { margin: 0, color: "#4c1d39", fontSize: "1.3rem", fontWeight: "800" },
   statusChip: { padding: "4px 12px", borderRadius: "50px", fontSize: "11px", fontWeight: "800", textTransform: "uppercase", transition: "all 0.3s ease", whiteSpace: "nowrap" },
   detailsRow: { display: "flex", flexWrap: "wrap" },
   patientBox: { display: "flex", flexDirection: "column", gap: "4px" },
   sedeBox: { display: "flex", flexDirection: "column", gap: "4px" },
   label: { fontSize: "10px", fontWeight: "700", color: "#94a3b8", letterSpacing: "0.5px" },
   value: { fontSize: "14px", fontWeight: "600", color: "#1e293b" },
-  sedeValue: { fontSize: "14px", fontWeight: "600", color: "#023e8a" },
+  sedeValue: { fontSize: "14px", fontWeight: "600", color: "#4c1d39" },
   expandedContent: { marginTop: "15px", paddingTop: "15px", borderTop: "1px solid #edf2f7", boxSizing: "border-box" },
-  instructionCard: { backgroundColor: "#f8fafc", borderRadius: "14px", border: "1px solid #e2e8f0", boxSizing: "border-box" },
-  instrTitle: { margin: "0 0 12px 0", color: "#023e8a", fontSize: "14px", fontWeight: "700" },
+  instructionCard: { backgroundColor: "#fff7fb", borderRadius: "14px", border: "1px solid #f6d7e8", boxSizing: "border-box" },
+  instrTitle: { margin: "0 0 12px 0", color: "#4c1d39", fontSize: "14px", fontWeight: "700" },
   instrGrid: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: "12px", fontSize: "12px", color: "#475569", lineHeight: "1.5" },
-  instrItem: { background: "white", padding: "10px", borderRadius: "8px", border: "1px solid #edf2f7", boxSizing: "border-box" },
+  instrItem: { background: "white", padding: "10px", borderRadius: "8px", border: "1px solid #f9dbea", boxSizing: "border-box" },
   instrFooter: { marginTop: "15px", margin: "15px 0 0 0", fontSize: "12px", color: "#64748b", textAlign: "right" }
 };
 

@@ -136,7 +136,7 @@ function Gallery() {
                 key={`dot-${i}`} 
                 style={{
                   ...styles.dot,
-                  backgroundColor: i === currentIndex ? "#00b4d8" : "#cbd5e1",
+                  backgroundColor: i === currentIndex ? "#ec4899" : "#f3d8e7",
                   width: i === currentIndex ? "18px" : "8px"
                 }}
               />
@@ -150,17 +150,17 @@ function Gallery() {
 }
 
 const styles = {
-  container: { backgroundColor: "#fcfdfe", overflow: "hidden", fontFamily: "'Inter', sans-serif", boxSizing: "border-box" },
+  container: { backgroundColor: "#fffafc", overflow: "hidden", fontFamily: "'Inter', sans-serif", boxSizing: "border-box" },
   wrapper: { maxWidth: "1200px", margin: "0 auto", boxSizing: "border-box" },
   header: { textAlign: "center", marginBottom: "30px" },
-  label: { color: "#023e8a", fontWeight: "700", textTransform: "uppercase", fontSize: "0.8rem", letterSpacing: "2px" },
-  title: { color: "#0a2540", fontWeight: "900", margin: "5px 0 0 0" },
-  highlight: { color: "#00b4d8" },
-  miniDivider: { width: "50px", height: "4px", background: "#00b4d8", margin: "12px auto", borderRadius: "10px" },
+  label: { color: "#be185d", fontWeight: "700", textTransform: "uppercase", fontSize: "0.8rem", letterSpacing: "2px" },
+  title: { color: "#4c1d39", fontWeight: "900", margin: "5px 0 0 0" },
+  highlight: { color: "#f472b6" },
+  miniDivider: { width: "50px", height: "4px", background: "#ec4899", margin: "12px auto", borderRadius: "10px" },
   carouselWrapper: { position: "relative", display: "flex", alignItems: "center", width: "100%", boxSizing: "border-box" },
   stage: { width: "100%", height: "100%", position: "relative", display: "flex", justifyContent: "center", alignItems: "center", boxSizing: "border-box" },
-  navBtnLeft: { position: "absolute", top: "50%", transform: "translateY(-50%)", borderRadius: "50%", border: "none", background: "rgba(255, 255, 255, 0.9)", color: "#0a2540", cursor: "pointer", zIndex: 30, transition: "0.3s", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 4px 12px rgba(0,0,0,0.1)" },
-  navBtnRight: { position: "absolute", top: "50%", transform: "translateY(-50%)", borderRadius: "50%", border: "none", background: "rgba(255, 255, 255, 0.9)", color: "#0a2540", cursor: "pointer", zIndex: 30, transition: "0.3s", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 4px 12px rgba(0,0,0,0.1)" },
+  navBtnLeft: { position: "absolute", top: "50%", transform: "translateY(-50%)", borderRadius: "50%", border: "none", background: "rgba(255, 255, 255, 0.9)", color: "#4c1d39", cursor: "pointer", zIndex: 30, transition: "0.3s", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 4px 12px rgba(0,0,0,0.1)" },
+  navBtnRight: { position: "absolute", top: "50%", transform: "translateY(-50%)", borderRadius: "50%", border: "none", background: "rgba(255, 255, 255, 0.9)", color: "#4c1d39", cursor: "pointer", zIndex: 30, transition: "0.3s", display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 4px 12px rgba(0,0,0,0.1)" },
   overlay: { width: "100%", background: "linear-gradient(transparent, rgba(0,0,0,0.8))", borderRadius: "0 0 32px 32px", boxSizing: "border-box", position: "absolute", bottom: 0, left: 0 },
   imgTitle: { color: "white", fontWeight: "700", margin: "0 0 10px 0" },
   progressTrack: { width: "100%", height: "4px", background: "rgba(255,255,255,0.2)", borderRadius: "10px", overflow: "hidden" },

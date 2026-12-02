@@ -1,27 +1,92 @@
-// src/pages/Appointment.jsx
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom"; 
+import { useNavigate, useLocation } from "react-router-dom"; 
 import { db } from "../firebaseConfig"; 
 import { collection, addDoc, getDocs } from "firebase/firestore"; 
 import { useAuth } from "../context/AuthContext"; 
 
+const DURACIONES_SERVICIO = {
+  "Consulta y diagnóstico general": 30,
+  "Limpieza y profilaxis dental": 45,
+  "Tratamientos de restauración": 60,
+  "Ortodoncia": 60,
+  "Endodoncia": 90,
+  "Periodoncia": 60,
+  "Odontopediatría": 30,
+  "Estética dental": 60,
+  "Cirugía oral": 90
+};
+
+const HORA_APERTURA = 9 * 60;
+const HORA_CIERRE = 18 * 60;
+
+const convertirHoraAMinutos = (hora) => {
+  if (!hora || typeof hora !== "string") return null;
+  const [horas, minutos] = hora.split(":").map(Number);
+  return Number.isNaN(horas) || Number.isNaN(minutos) ? null : horas * 60 + minutos;
+};
+
+const convertirMinutosAHora = (minutos) => {
+  const horas = String(Math.floor(minutos / 60)).padStart(2, "0");
+  const restante = String(minutos % 60).padStart(2, "0");
+  return `${horas}:${restante}`;
+};
+
+const obtenerFechaLocal = (fecha) => {
+  const año = fecha.getFullYear();
+  const mes = String(fecha.getMonth() + 1).padStart(2, "0");
+  const dia = String(fecha.getDate()).padStart(2, "0");
+  return `${año}-${mes}-${dia}`;
+};
+
 function Appointment() {
   const { user } = useAuth(); 
   const navigate = useNavigate(); 
-  const [form, setForm] = useState({ nombre: "", telefono: "", servicio: "", fecha: "" });
+  const location = useLocation();
+  const [form, setForm] = useState({ nombre: "", telefono: "", servicio: "", fecha: "", hora: "" });
   const [viewDate, setViewDate] = useState(new Date()); 
   const [selectedDate, setSelectedDate] = useState(null); 
   const [loading, setLoading] = useState(false); 
   const [showSuccessModal, setShowSuccessModal] = useState(false); 
-  const [occupiedDates, setOccupiedDates] = useState([]);
+  const [citasRegistradas, setCitasRegistradas] = useState([]);
   
-  // Hook para detectar si la pantalla es móvil en tiempo real
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
 
-  const servicios = [
-    "Consulta y diagnóstico general", "Limpieza y profilaxis dental", "Tratamientos de restauración",
-    "Ortodoncia", "Endodoncia", "Periodoncia", "Odontopediatría", "Estética dental", "Cirugía oral"
-  ];
+  const servicios = Object.keys(DURACIONES_SERVICIO);
+
+  const duracionSeleccionada = DURACIONES_SERVICIO[form.servicio] || 30;
+
+  const hayConflicto = (fecha, horaInicio, duracion) => {
+    const inicioNuevo = convertirHoraAMinutos(horaInicio);
+    const finNuevo = inicioNuevo + duracion;
+
+    return citasRegistradas.some((cita) => {
+      if ((cita.fecha || cita.date) !== fecha || ["cancelada"].includes((cita.estado || cita.status || "").toLowerCase())) return false;
+
+      const horaExistente = cita.hora || cita.time;
+      if (!horaExistente) return true;
+
+      const inicioExistente = convertirHoraAMinutos(horaExistente);
+      const duracionExistente = Number(cita.duracionMinutos) || DURACIONES_SERVICIO[cita.servicio] || 30;
+      const finExistente = inicioExistente + duracionExistente;
+      return inicioNuevo < finExistente && finNuevo > inicioExistente;
+    });
+  };
+
+  const obtenerHorasDisponibles = (fechaParam = null) => {
+    if (!form.servicio) return [];
+
+    const fecha = fechaParam || (selectedDate ? obtenerFechaLocal(selectedDate) : null);
+    if (!fecha) return [];
+
+    const horas = [];
+
+    for (let minutos = HORA_APERTURA; minutos + duracionSeleccionada <= HORA_CIERRE; minutos += 30) {
+      const hora = convertirMinutosAHora(minutos);
+      if (!hayConflicto(fecha, hora, duracionSeleccionada)) horas.push(hora);
+    }
+
+    return horas;
+  };
 
   useEffect(() => {
     const handleResize = () => setIsMobile(window.innerWidth <= 768);
@@ -30,16 +95,20 @@ function Appointment() {
     const fetchOccupiedDates = async () => {
       try {
         const querySnapshot = await getDocs(collection(db, "citas"));
-        const dates = querySnapshot.docs.map(doc => doc.data().fecha);
-        setOccupiedDates(dates);
+        setCitasRegistradas(querySnapshot.docs.map(doc => doc.data()));
       } catch (error) {
         console.error("Error al cargar disponibilidad:", error);
       }
     };
     fetchOccupiedDates();
 
+    const servicioSeleccionado = location.state?.servicio;
+    if (servicioSeleccionado && DURACIONES_SERVICIO[servicioSeleccionado]) {
+      setForm(current => ({ ...current, servicio: servicioSeleccionado, hora: "" }));
+    }
+
     return () => window.removeEventListener("resize", handleResize);
-  }, []);
+  }, [location.state]);
 
   const renderCalendar = () => {
     const year = viewDate.getFullYear();
@@ -55,8 +124,14 @@ function Appointment() {
 
     for (let d = 1; d <= daysInMonth; d++) {
       const currentIterDate = new Date(year, month, d);
-      const dateString = currentIterDate.toISOString().split('T')[0];
-      const isOccupied = occupiedDates.includes(dateString);
+      const dateString = obtenerFechaLocal(currentIterDate);
+      const citasDelDia = citasRegistradas.filter(cita => {
+        const fechaCita = cita.fecha || cita.date;
+        const estado = (cita.estado || cita.status || "").toLowerCase();
+        return fechaCita === dateString && estado !== "cancelada";
+      });
+      const tieneEspacio = form.servicio && obtenerHorasDisponibles(dateString).length > 0;
+      const isOccupied = !tieneEspacio && form.servicio || (citasDelDia.some(cita => !(cita.hora || cita.time)) && !form.servicio);
       const isPast = currentIterDate < new Date().setHours(0,0,0,0);
       const isSelected = selectedDate && selectedDate.getDate() === d && selectedDate.getMonth() === month;
 
@@ -70,7 +145,7 @@ function Appointment() {
             }
             if (!isOccupied && !isPast) {
               setSelectedDate(currentIterDate);
-              setForm({...form, fecha: dateString});
+              setForm({...form, fecha: dateString, hora: ""});
             }
           }}
           style={{
@@ -98,13 +173,20 @@ function Appointment() {
       return;
     }
     
-    if (!form.nombre.trim() || !form.telefono.trim() || !form.servicio || !selectedDate) {
-      alert("⚠️ Todos los campos (Nombre, WhatsApp, Tratamiento) son obligatorios y debes seleccionar una fecha en el calendario.");
+    if (!form.nombre.trim() || !form.telefono.trim() || !form.servicio || !selectedDate || !form.hora) {
+      alert("⚠️ Completa todos los campos, selecciona una fecha y elige una hora disponible.");
+      return;
+    }
+
+    if (hayConflicto(form.fecha, form.hora, duracionSeleccionada)) {
+      alert("Ese horario ya fue ocupado. Selecciona otra hora disponible.");
       return;
     }
 
     setLoading(true);
     try {
+      const horaFin = convertirMinutosAHora(convertirHoraAMinutos(form.hora) + duracionSeleccionada);
+
       await addDoc(collection(db, "citas"), {
         userId: user.uid,
         userEmail: user.email,
@@ -112,7 +194,13 @@ function Appointment() {
         telefono: form.telefono,
         servicio: form.servicio,
         fecha: form.fecha,
+        date: form.fecha,
+        hora: form.hora,
+        time: form.hora,
+        horaFin,
+        duracionMinutos: duracionSeleccionada,
         estado: "pendiente",
+        status: "pendiente",
         createdAt: new Date().toISOString()
       });
 
@@ -173,7 +261,7 @@ function Appointment() {
             </div>
 
             <div style={styles.legend}>
-               <div style={styles.legendItem}><div style={{...styles.dot, backgroundColor: '#00b4d8'}}></div> Libre</div>
+               <div style={styles.legendItem}><div style={{...styles.dot, backgroundColor: '#f472b6'}}></div> Libre</div>
                <div style={styles.legendItem}><div style={{...styles.dot, backgroundColor: '#ff4d4d'}}></div> Ocupado</div>
             </div>
           </div>
@@ -184,7 +272,7 @@ function Appointment() {
           <div style={styles.formHeader}>
             <h3 style={{...styles.formTitle, fontSize: isMobile ? "1.5rem" : "1.8rem"}}>Datos de Reserva</h3>
             <p style={styles.formSubtitle}>
-              {!user ? "Inicia sesión para elegir un día" : selectedDate ? `Día: ${selectedDate.toLocaleDateString()}` : "Selecciona una fecha en el calendario"}
+              {!user ? "Inicia sesión para elegir un día" : selectedDate ? `Día: ${selectedDate.toLocaleDateString()}${form.hora ? ` · Hora: ${form.hora}` : ""}` : "Selecciona una fecha en el calendario"}
             </p>
           </div>
 
@@ -199,9 +287,40 @@ function Appointment() {
             </div>
             <div style={styles.inputGroup}>
               <label style={styles.label}>Tratamiento *</label>
-              <select value={form.servicio} onChange={(e) => setForm({...form, servicio: e.target.value})} style={styles.select}>
+              <select
+                value={form.servicio}
+                onChange={(e) => setForm({...form, servicio: e.target.value, hora: ""})}
+                style={styles.select}
+              >
                 <option value="">Selecciona el servicio</option>
                 {servicios.map((s, i) => <option key={i} value={s}>{s}</option>)}
+              </select>
+              {form.servicio && (
+                <span style={styles.durationText}>⏱ Duración aproximada: {duracionSeleccionada} minutos</span>
+              )}
+            </div>
+            <div style={styles.inputGroup}>
+              <label style={styles.label}>Fecha *</label>
+              <input type="date" value={form.fecha} onChange={(e) => {
+                const fechaSeleccionada = new Date(`${e.target.value}T00:00:00`);
+                setSelectedDate(fechaSeleccionada);
+                setForm({...form, fecha: e.target.value, hora: ""});
+              }} style={styles.input} />
+            </div>
+            <div style={styles.inputGroup}>
+              <label style={styles.label}>Hora disponible *</label>
+              <select
+                value={form.hora}
+                onChange={(e) => setForm({...form, hora: e.target.value})}
+                disabled={!selectedDate || !form.servicio}
+                style={{...styles.select, opacity: !selectedDate || !form.servicio ? 0.65 : 1}}
+              >
+                <option value="">
+                  {!selectedDate ? "Primero selecciona una fecha" : !form.servicio ? "Primero selecciona un tratamiento" : "Selecciona una hora"}
+                </option>
+                {obtenerHorasDisponibles().map((hora) => (
+                  <option key={hora} value={hora}>{hora} - {convertirMinutosAHora(convertirHoraAMinutos(hora) + duracionSeleccionada)}</option>
+                ))}
               </select>
             </div>
 
@@ -210,7 +329,7 @@ function Appointment() {
               disabled={loading}
               style={{
                 ...styles.button, 
-                backgroundColor: loading ? "#94a3b8" : "#023e8a",
+                backgroundColor: loading ? "#94a3b8" : "#4c1d39",
                 padding: isMobile ? "16px" : "20px",
                 fontSize: isMobile ? "15px" : "16px"
               }}
@@ -231,23 +350,23 @@ function Appointment() {
 }
 
 const styles = {
-  section: { backgroundColor: "#fdfeff", display: "flex", flexDirection: "column", alignItems: "center", fontFamily: "'Inter', sans-serif" },
+  section: { backgroundColor: "#fffafc", display: "flex", flexDirection: "column", alignItems: "center", fontFamily: "'Inter', sans-serif" },
   mainTitleContainer: { textAlign: "center" },
-  mainSectionTitle: { fontWeight: "900", color: "#023e8a", margin: 0 },
-  titleUnderline: { width: "60px", height: "5px", backgroundColor: "#00b4d8", margin: "10px auto 0", borderRadius: "10px" },
-  mainWrapper: { width: "100%", maxWidth: "1100px", display: "grid", backgroundColor: "white", overflow: "hidden", boxShadow: "0 40px 100px rgba(2, 62, 138, 0.08)" },
-  infoPanel: { backgroundColor: "#023e8a", color: "white" },
-  topBadge: { fontSize: "11px", fontWeight: "700", color: "#00b4d8", textTransform: "uppercase" },
+  mainSectionTitle: { fontWeight: "900", color: "#4c1d39", margin: 0 },
+  titleUnderline: { width: "60px", height: "5px", backgroundColor: "#ec4899", margin: "10px auto 0", borderRadius: "10px" },
+  mainWrapper: { width: "100%", maxWidth: "1100px", display: "grid", backgroundColor: "white", overflow: "hidden", boxShadow: "0 40px 100px rgba(76, 29, 57, 0.08)" },
+  infoPanel: { backgroundColor: "#4c1d39", color: "white" },
+  topBadge: { fontSize: "11px", fontWeight: "700", color: "#f9a8d4", textTransform: "uppercase" },
   panelTitle: { fontWeight: "800", margin: "15px 0", lineHeight: "1.1" },
-  textBlue: { color: "#00b4d8" },
+  textBlue: { color: "#f9a8d4" },
   monthNav: { display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px", background: "rgba(255,255,255,0.05)", padding: "10px 15px", borderRadius: "15px" },
-  navBtn: { background: "none", border: "none", color: "#00b4d8", fontSize: "18px", cursor: "pointer" },
+  navBtn: { background: "none", border: "none", color: "#f9a8d4", fontSize: "18px", cursor: "pointer" },
   currentMonth: { fontWeight: "700", textTransform: "capitalize" },
   calendarBody: { background: "rgba(255,255,255,0.03)", borderRadius: "25px", border: "1px solid rgba(255,255,255,0.08)" },
   weekDays: { display: "grid", gridTemplateColumns: "repeat(7, 1fr)", textAlign: "center", marginBottom: "15px", opacity: 0.5, fontSize: "12px" },
   daysGrid: { display: "grid", gridTemplateColumns: "repeat(7, 1fr)" },
   dayCell: { aspectRatio: "1/1", display: "flex", alignItems: "center", justifyContent: "center", borderRadius: "14px", fontSize: "14px", cursor: "pointer", position: "relative" },
-  dayCellActive: { background: "#00b4d8", color: "white", fontWeight: "800" },
+  dayCellActive: { background: "#ec4899", color: "white", fontWeight: "800" },
   dayOccupied: { opacity: 0.4, cursor: "not-allowed", color: "#64748b" },
   dayPast: { opacity: 0.1, cursor: "not-allowed" },
   strike: { position: "absolute", width: "70%", height: "2px", background: "#ff4d4d", transform: "rotate(-45deg)" },
@@ -256,24 +375,25 @@ const styles = {
   legendItem: { fontSize: "12px", display: "flex", alignItems: "center", gap: "5px" },
   dot: { width: "8px", height: "8px", borderRadius: "50%" },
   formPanel: { backgroundColor: "white" },
-  formTitle: { color: "#023e8a", fontWeight: "800", margin: 0 },
+  formTitle: { color: "#4c1d39", fontWeight: "800", margin: 0 },
   formSubtitle: { color: "#64748b", fontSize: "15px", marginTop: "8px" },
   formContent: { display: "flex", flexDirection: "column", gap: "22px" },
   inputGroup: { display: "flex", flexDirection: "column", gap: "8px" },
-  label: { fontSize: "12px", fontWeight: "700", color: "#023e8a", textTransform: "uppercase" },
-  input: { padding: "16px", borderRadius: "14px", border: "1px solid #edf2f7", backgroundColor: "#f8fafc", outline: "none", fontSize: "14px" },
-  select: { padding: "16px", borderRadius: "14px", border: "1px solid #edf2f7", backgroundColor: "#f8fafc", outline: "none", fontSize: "14px" },
+  label: { fontSize: "12px", fontWeight: "700", color: "#4c1d39", textTransform: "uppercase" },
+  input: { padding: "16px", borderRadius: "14px", border: "1px solid #f5d7e5", backgroundColor: "#fff7fb", outline: "none", fontSize: "14px" },
+  select: { padding: "16px", borderRadius: "14px", border: "1px solid #f5d7e5", backgroundColor: "#fff7fb", outline: "none", fontSize: "14px" },
   button: { marginTop: "10px", color: "white", borderRadius: "18px", border: "none", fontWeight: "700", cursor: "pointer", transition: "0.3s" },
   modalOverlay: { position: "fixed", top: 0, left: 0, width: "100%", height: "100%", backgroundColor: "rgba(1, 22, 39, 0.6)", backdropFilter: "blur(12px)", display: "flex", justifyContent: "center", alignItems: "center", zIndex: 10000 },
   modalCard: { backgroundColor: "white", width: "90%", maxWidth: "420px", borderRadius: "30px", textAlign: "center", boxShadow: "0 30px 70px rgba(0,0,0,0.3)", position: "relative", display: "flex", flexDirection: "column", alignItems: "center" },
   iconContainer: { position: "relative", marginBottom: "25px" },
-  checkIconBig: { width: "80px", height: "80px", backgroundColor: "#00b4d8", color: "white", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "40px", fontWeight: "900", position: "relative", zIndex: 2 },
-  pulseEffect: { position: "absolute", top: 0, left: 0, width: "80px", height: "80px", backgroundColor: "#00b4d8", borderRadius: "50%", zIndex: 1, animation: "pulseIn 1.5s infinite" },
-  modalTitle: { fontSize: "2rem", color: "#023e8a", fontWeight: "900", margin: "10px 0" },
+  checkIconBig: { width: "80px", height: "80px", backgroundColor: "#f472b6", color: "white", borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "40px", fontWeight: "900", position: "relative", zIndex: 2 },
+  pulseEffect: { position: "absolute", top: 0, left: 0, width: "80px", height: "80px", backgroundColor: "#f472b6", borderRadius: "50%", zIndex: 1, animation: "pulseIn 1.5s infinite" },
+  modalTitle: { fontSize: "2rem", color: "#4c1d39", fontWeight: "900", margin: "10px 0" },
   modalText: { color: "#64748b", fontSize: "15px", lineHeight: "1.6", margin: "10px 0 25px 0" },
   progressWrapper: { width: "100%", height: "8px", backgroundColor: "#f1f5f9", borderRadius: "10px", overflow: "hidden", marginBottom: "15px" },
-  progressBar: { height: "100%", backgroundColor: "#00b4d8", animation: "progressRun 3s linear forwards" },
-  redirectText: { fontSize: "12px", color: "#94a3b8", fontWeight: "600", textTransform: "uppercase", letterSpacing: "1px" }
+  progressBar: { height: "100%", backgroundColor: "#ec4899", animation: "progressRun 3s linear forwards" },
+  redirectText: { fontSize: "12px", color: "#94a3b8", fontWeight: "600", textTransform: "uppercase", letterSpacing: "1px" },
+  durationText: { color: "#be185d", fontSize: "12px", fontWeight: "700", marginTop: "2px" }
 };
 
 export default Appointment;

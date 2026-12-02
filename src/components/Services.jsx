@@ -30,7 +30,7 @@ function Services() {
       desc: "Empastes, coronas y carillas para reparar dientes fracturados y mejorar la estética.",
       path: "restauracion",
       category: "Restauración",
-      image: "https://clinicadentalgingiva.es/wp-content/uploads/2025/09/tratamientos-de-restauracion-dental-recupera-tu-sonrisa-despues-de-danos.jpg"
+      image: "https://assets.ohi-s.com/blog-service/media/default/pQIha_676d5fd96cd3a.jpg"
     },
     {
       title: "Ortodoncia",
@@ -72,7 +72,7 @@ function Services() {
       desc: "Extracciones complejas e implantes dentales para el reemplazo de piezas perdidas.",
       path: "cirugia",
       category: "Cirugía",
-      image: "https://ceaoclinic.com/wp-content/uploads/2020/10/cirugia-bucal.jpg"
+      image: "https://escanillacasal.com/wp-content/uploads/2024/10/cirugia-oral.jpg"
     }
   ];
 
@@ -158,7 +158,7 @@ function Services() {
           border-radius: 24px;
           overflow: hidden;
           transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-          border: 1px solid rgba(2, 62, 138, 0.08);
+          border: 1px solid rgba(76, 29, 57, 0.08);
           position: relative;
           box-sizing: border-box;
         }
@@ -167,12 +167,12 @@ function Services() {
           .service-card { border-radius: 28px; }
           .service-card:hover {
             transform: translateY(-8px);
-            box-shadow: 0 30px 60px -15px rgba(2, 62, 138, 0.12);
-            border-color: #00b4d8;
+            box-shadow: 0 30px 60px -15px rgba(236, 72, 153, 0.12);
+            border-color: #f472b6;
           }
           .service-card:hover .card-image { transform: scale(1.08); }
-          .service-card:hover .arrow-icon { background: #023e8a; color: white; transform: rotate(-45deg); }
-          .service-card:hover .card-footer-info { color: #00b4d8; }
+          .service-card:hover .arrow-icon { background: #4c1d39; color: white; transform: rotate(-45deg); }
+          .service-card:hover .card-footer-info { color: #ec4899; }
         }
       `}</style>
     </section>
@@ -181,7 +181,7 @@ function Services() {
 
 const styles = {
   container: {
-    backgroundColor: "#f8fbff",
+    backgroundColor: "#fffafc",
     position: "relative",
     overflow: "hidden",
     fontFamily: "'Inter', sans-serif",
@@ -191,7 +191,7 @@ const styles = {
     position: "absolute",
     width: "600px",
     height: "600px",
-    background: "radial-gradient(circle, rgba(0, 180, 216, 0.06) 0%, transparent 70%)",
+    background: "radial-gradient(circle, rgba(244, 114, 182, 0.06) 0%, transparent 70%)",
     top: "-150px",
     left: "-100px",
     zIndex: 0
@@ -200,7 +200,7 @@ const styles = {
     position: "absolute",
     width: "500px",
     height: "500px",
-    background: "radial-gradient(circle, rgba(2, 62, 138, 0.04) 0%, transparent 70%)",
+    background: "radial-gradient(circle, rgba(76, 29, 57, 0.04) 0%, transparent 70%)",
     bottom: "-100px",
     right: "-100px",
     zIndex: 0
@@ -218,12 +218,12 @@ const styles = {
   badgeContainer: {
     display: "inline-block",
     padding: "6px 16px",
-    background: "rgba(2, 62, 138, 0.08)",
+    background: "rgba(236, 72, 153, 0.08)",
     borderRadius: "50px",
     marginBottom: "16px"
   },
   badgeText: {
-    color: "#023e8a",
+    color: "#4c1d39",
     fontSize: "0.8rem",
     fontWeight: "800",
     textTransform: "uppercase",
@@ -232,20 +232,20 @@ const styles = {
   mainTitle: {
     fontSize: "clamp(1.75rem, 4.5vw, 3.2rem)",
     fontWeight: "900",
-    color: "#0a2540",
+    color: "#2b1023",
     lineHeight: "1.2",
     margin: "0 0 16px 0",
     letterSpacing: "-0.5px"
   },
   gradientText: {
-    background: "linear-gradient(135deg, #023e8a 0%, #00b4d8 100%)",
+    background: "linear-gradient(135deg, #4c1d39 0%, #ec4899 100%)",
     WebkitBackgroundClip: "text",
     WebkitTextFillColor: "transparent",
   },
   miniDivider: {
     width: "50px",
     height: "5px",
-    background: "#00b4d8",
+    background: "#f472b6",
     borderRadius: "10px"
   },
   gridContainer: {
@@ -272,7 +272,7 @@ const styles = {
     borderRadius: "8px",
     fontSize: "0.7rem",
     fontWeight: "700",
-    color: "#023e8a",
+    color: "#4c1d39",
     boxShadow: "0 4px 10px rgba(0,0,0,0.06)"
   },
   numberIndicator: {
@@ -293,7 +293,7 @@ const styles = {
   },
   cardTitle: {
     fontWeight: "800",
-    color: "#0a2540",
+    color: "#2b1023",
     marginBottom: "10px",
     letterSpacing: "-0.3px",
     lineHeight: "1.2"
@@ -306,7 +306,7 @@ const styles = {
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
-    color: "#023e8a",
+    color: "#4c1d39",
     fontWeight: "800",
     transition: "all 0.3s ease",
     fontSize: "0.9rem"
@@ -315,7 +315,7 @@ const styles = {
     width: "36px",
     height: "36px",
     borderRadius: "50%",
-    backgroundColor: "#f1f5f9",
+    backgroundColor: "#fdf2f8",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",

@@ -196,19 +196,31 @@ function ServiceDetail() {
                 ))}
               </div>
 
-              <a 
-                href="https://wa.me/tu_numero" 
-                target="_blank" 
-                rel="noreferrer" 
+              <Link
+                to="/#citas"
+                state={{
+                  servicio: {
+                    diagnostico: "Consulta y diagnóstico general",
+                    limpieza: "Limpieza y profilaxis dental",
+                    restauracion: "Tratamientos de restauración",
+                    ortodoncia: "Ortodoncia",
+                    endodoncia: "Endodoncia",
+                    periodoncia: "Periodoncia",
+                    odontopediatria: "Odontopediatría",
+                    estetica: "Estética dental",
+                    cirugia: "Cirugía oral"
+                  }[id]
+                }}
                 style={{
                   ...styles.cta,
                   padding: isMobile ? "16px" : "20px",
-                  fontSize: isMobile ? "1rem" : "1.1rem"
+                  fontSize: isMobile ? "1rem" : "1.1rem",
+                  textAlign: "center"
                 }}
                 className="cta-btn-pulse"
               >
                 Agendar Consulta de Valoración
-              </a>
+              </Link>
             </div>
           </div>
         </div>
@@ -217,15 +229,15 @@ function ServiceDetail() {
       <style>{`
         .back-btn-hover:hover {
           transform: translateX(-5px);
-          color: #00b4d8 !important;
+          color: #ec4899 !important;
         }
         .cta-btn-pulse {
           transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
         }
         .cta-btn-pulse:hover {
           transform: translateY(-3px);
-          box-shadow: 0 12px 30px rgba(10, 37, 64, 0.3);
-          background-color: #0077b6 !important;
+          box-shadow: 0 12px 30px rgba(236, 72, 153, 0.3);
+          background-color: #f472b6 !important;
         }
       `}</style>
     </div>
@@ -247,7 +259,7 @@ const styles = {
     right: "-5%",
     width: "500px",
     height: "500px",
-    background: "radial-gradient(circle, rgba(0, 180, 216, 0.07) 0%, transparent 70%)",
+    background: "radial-gradient(circle, rgba(236, 72, 153, 0.07) 0%, transparent 70%)",
     zIndex: 0
   },
   contentWrapper: {
@@ -261,7 +273,7 @@ const styles = {
     alignItems: "center",
     gap: "10px",
     textDecoration: "none",
-    color: "#0a2540",
+    color: "#4c1d39",
     fontWeight: "700",
     marginBottom: "25px",
     fontSize: "0.9rem",
@@ -277,7 +289,7 @@ const styles = {
   },
   imageContainer: {
     overflow: "hidden",
-    boxShadow: "0 25px 50px rgba(10, 37, 64, 0.12)",
+    boxShadow: "0 25px 50px rgba(236, 72, 153, 0.12)",
     position: "relative",
     width: "100%"
   },
@@ -293,7 +305,7 @@ const styles = {
     fontWeight: "800",
     textTransform: "uppercase",
     letterSpacing: "1px",
-    color: "#0a2540",
+    color: "#4c1d39",
     boxShadow: "0 8px 16px rgba(0,0,0,0.08)"
   },
   infoSide: {
@@ -304,12 +316,12 @@ const styles = {
     backgroundColor: "rgba(255, 255, 255, 0.85)",
     backdropFilter: "blur(10px)",
     border: "1px solid #f0f4f8",
-    boxShadow: "0 20px 40px rgba(10, 37, 64, 0.04)"
+    boxShadow: "0 20px 40px rgba(236, 72, 153, 0.04)"
   },
   title: {
     fontSize: "clamp(1.8rem, 4vw, 3rem)",
     fontWeight: "900",
-    color: "#0a2540",
+    color: "#4c1d39",
     lineHeight: "1.15",
     marginBottom: "15px",
     letterSpacing: "-1px"
@@ -317,7 +329,7 @@ const styles = {
   accent: {
     width: "60px",
     height: "4px",
-    backgroundColor: "#00b4d8",
+    backgroundColor: "#ec4899",
     borderRadius: "10px",
     marginBottom: "25px"
   },
@@ -328,7 +340,7 @@ const styles = {
   sectionLabel: {
     fontSize: "1rem",
     fontWeight: "800",
-    color: "#0a2540",
+    color: "#4c1d39",
     marginBottom: "15px",
     textTransform: "uppercase",
     letterSpacing: "1px"
@@ -350,8 +362,8 @@ const styles = {
   check: {
     width: "22px",
     height: "22px",
-    backgroundColor: "rgba(0, 180, 216, 0.1)",
-    color: "#00b4d8",
+    backgroundColor: "rgba(236, 72, 153, 0.1)",
+    color: "#ec4899",
     borderRadius: "50%",
     display: "flex",
     alignItems: "center",
@@ -363,12 +375,12 @@ const styles = {
   cta: {
     display: "block",
     textAlign: "center",
-    backgroundColor: "#0a2540",
+    backgroundColor: "#4c1d39",
     color: "#ffffff",
     borderRadius: "16px",
     textDecoration: "none",
     fontWeight: "700",
-    boxShadow: "0 8px 20px rgba(10, 37, 64, 0.15)",
+    boxShadow: "0 8px 20px rgba(236, 72, 153, 0.15)",
     boxSizing: "border-box"
   },
   errorContainer: {

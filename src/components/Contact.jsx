@@ -40,7 +40,7 @@ function Contact() {
           ...styles.infoCardMain,
           padding: isMobile ? "25px 20px" : "45px"
         }}>
-          <h3 style={{...styles.infoTitle, color: "#023e8a"}}>Información de contacto</h3>
+          <h3 style={{...styles.infoTitle, color: "#4c1d39"}}>Información de contacto</h3>
           <div style={styles.infoItem}>
             <span style={styles.icon}>📍</span>
             <p style={styles.infoText}>Av Telecomunicaciones, Chinam Pac de Juárez, Iztapalapa, 09208 Ciudad de México, CDMX</p>
@@ -76,7 +76,6 @@ function Contact() {
           </div>
         </div>
 
-        {/* TARJETA DE HORARIOS */}
         <div style={{
           ...styles.scheduleCardMain,
           padding: isMobile ? "35px 20px" : "45px"
@@ -95,7 +94,6 @@ function Contact() {
 
       </div>
 
-      {/* SECCIÓN DEL MAPA */}
       <div style={{
         ...styles.mapSection,
         border: isMobile ? "4px solid white" : "8px solid white",
@@ -132,7 +130,7 @@ function Contact() {
 
 const styles = {
   container: {
-    background: "#fdfeff",
+    background: "#fff9fb",
     position: "relative",
     overflow: "hidden",
     fontFamily: "'Inter', sans-serif",
@@ -142,7 +140,7 @@ const styles = {
     position: "absolute",
     width: "500px",
     height: "500px",
-    background: "rgba(144, 224, 239, 0.15)",
+    background: "rgba(251, 113, 133, 0.12)",
     borderRadius: "50%",
     top: "10%",
     right: "-100px",
@@ -159,25 +157,25 @@ const styles = {
   lineaAcento: {
     width: "50px",
     height: "4px",
-    background: "#00b4d8",
+    background: "#ec4899",
     borderRadius: "2px",
     margin: "0 auto 15px auto"
   },
   miniSubtitle: {
-    color: "#0077b6",
+    color: "#be185d",
     fontSize: "14px",
     fontWeight: "700",
     textTransform: "uppercase",
     letterSpacing: "2px"
   },
   mainTitle: {
-    color: "#023e8a",
+    color: "#4c1d39",
     fontWeight: "800",
     marginTop: "10px",
     lineHeight: "1.2"
   },
   highlight: {
-    color: "#00b4d8"
+    color: "#f472b6"
   },
   wrapper: {
     display: "flex",
@@ -193,16 +191,16 @@ const styles = {
     flex: "1 1 450px",
     background: "white",
     borderRadius: "30px",
-    boxShadow: "0 20px 50px rgba(2, 62, 138, 0.05)",
-    border: "1px solid rgba(0, 119, 182, 0.05)",
+    boxShadow: "0 20px 50px rgba(76, 29, 57, 0.05)",
+    border: "1px solid rgba(236, 72, 153, 0.08)",
     boxSizing: "border-box"
   },
   scheduleCardMain: {
     flex: "1 1 350px",
-    background: "linear-gradient(135deg, #023e8a, #0077b6)",
+    background: "linear-gradient(135deg, #4c1d39, #ec4899)",
     color: "white",
     borderRadius: "30px",
-    boxShadow: "0 20px 40px rgba(2, 62, 138, 0.15)",
+    boxShadow: "0 20px 40px rgba(76, 29, 57, 0.15)",
     display: "flex",
     flexDirection: "column",
     justifyContent: "center",
@@ -224,7 +222,7 @@ const styles = {
     fontSize: "18px",
     width: "45px",
     height: "45px",
-    background: "rgba(0, 180, 216, 0.1)",
+    background: "rgba(244, 114, 182, 0.12)",
     borderRadius: "14px",
     display: "flex",
     alignItems: "center",
@@ -233,7 +231,7 @@ const styles = {
   },
   infoText: {
     margin: 0,
-    color: "#4a5568",
+    color: "#475569",
     fontWeight: "500",
     lineHeight: "1.5",
     fontSize: "14px"
@@ -287,13 +285,13 @@ const styles = {
     textDecoration: "none",
     color: "#64748b",
     transition: "all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275)",
-    border: "1px solid #e2e8f0"
+    border: "1px solid #f3d8e7"
   },
   mapSection: {
     maxWidth: "1200px",
     margin: "0 auto",
     overflow: "hidden",
-    boxShadow: "0 30px 60px rgba(2, 62, 138, 0.1)",
+    boxShadow: "0 30px 60px rgba(76, 29, 57, 0.08)",
     position: "relative",
     boxSizing: "border-box"
   },
@@ -302,7 +300,7 @@ const styles = {
     background: "white",
     borderRadius: "12px",
     fontWeight: "800",
-    color: "#023e8a",
+    color: "#4c1d39",
     boxShadow: "0 10px 25px rgba(0,0,0,0.1)",
     zIndex: 10
   },

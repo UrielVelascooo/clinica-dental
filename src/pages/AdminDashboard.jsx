@@ -4,6 +4,24 @@ import { useAuth } from "../context/AuthContext";
 import { db } from "../firebaseConfig"; 
 import { collection, getDocs, addDoc, doc, updateDoc, deleteDoc } from "firebase/firestore";
 
+const obtenerEstadoCita = (cita) => {
+  const estadoOriginal = (cita.estado || cita.status || "pendiente").toLowerCase();
+
+  if (estadoOriginal === "cancelada") return "cancelada";
+
+  const fechaCita = cita.fecha || cita.date;
+  if (!fechaCita) return estadoOriginal;
+
+  const horaFinal = cita.horaFin || cita.hora || cita.time || "23:59";
+  const fechaFinal = new Date(`${fechaCita}T${horaFinal}:00`);
+
+  if (!Number.isNaN(fechaFinal.getTime()) && fechaFinal < new Date()) {
+    return "realizada";
+  }
+
+  return estadoOriginal;
+};
+
 const PRODUCTOS_MIGRACION = [
   { name: "Ligas para Brackets", price: 120, category: "Ortodoncia", image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT76r7W_SsJiZMa1gdHw2PhCShc0qdlvsPlSw&s", description: "Paquete de ligas de alta elasticidad y memoria de forma. Selecciona tu color favorito.", hasColors: true, stock: 50 },
   { name: "GUM Cera ortodóntica (paquete de 6)", price: 293, category: "Ortodoncia", image: "https://m.media-amazon.com/images/I/71byoFCtSCL._SX522_.jpg", description: "Para aparatos ortopédicos y dispositivos dentales.", stock: 30 },
@@ -30,7 +48,7 @@ function AdminDashboard() {
   const [citas, setCitas] = useState([]);
   const [ventas, setVentas] = useState([]);
   const [productos, setProductos] = useState([]);
-  const [usuarios, setUsuarios] = useState([]); // CRUD de Usuarios
+  const [usuarios, setUsuarios] = useState([]); 
   const [loadingDatos, setLoadingDatos] = useState(true);
   const [activeTab, setActiveTab] = useState("resumen");
   const [isMobile, setIsMobile] = useState(window.innerWidth <= 768);
@@ -72,7 +90,22 @@ function AdminDashboard() {
     try {
       setLoadingDatos(true);
       const citasSnapshot = await getDocs(collection(db, "citas"));
-      setCitas(citasSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
+      const citasObtenidas = citasSnapshot.docs.map(docSnapshot => ({ id: docSnapshot.id, ...docSnapshot.data() }));
+
+      const citasPorActualizar = citasObtenidas.filter(cita => {
+        const estadoActual = (cita.estado || cita.status || "pendiente").toLowerCase();
+        return obtenerEstadoCita(cita) === "realizada" && estadoActual !== "realizada";
+      });
+
+      await Promise.all(citasPorActualizar.map(cita => updateDoc(doc(db, "citas", cita.id), {
+        estado: "realizada",
+        status: "realizada",
+        fechaRealizadaAt: new Date().toISOString()
+      })));
+
+      setCitas(citasObtenidas.map(cita => obtenerEstadoCita(cita) === "realizada"
+        ? { ...cita, estado: "realizada", status: "realizada" }
+        : cita));
 
       const ventasSnapshot = await getDocs(collection(db, "orders"));
       setVentas(ventasSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
@@ -249,14 +282,21 @@ function AdminDashboard() {
       return alert("Por favor selecciona una nueva fecha y hora válidas.");
     }
     try {
+      const citaActual = citas.find(cita => cita.id === id);
+      const duracion = Number(citaActual?.duracionMinutos) || 30;
+      const [horas, minutos] = nuevaHoraCita.split(":").map(Number);
+      const horaFinMinutos = horas * 60 + minutos + duracion;
+      const horaFin = `${String(Math.floor(horaFinMinutos / 60)).padStart(2, "0")}:${String(horaFinMinutos % 60).padStart(2, "0")}`;
+
       const citaRef = doc(db, "citas", id);
       await updateDoc(citaRef, {
         date: nuevaFechaCita,
         fecha: nuevaFechaCita, 
         time: nuevaHoraCita,
         hora: nuevaHoraCita,
+        horaFin,
         status: "reprogramada",
-        estado: "reprogramada"
+        estado: "reprogramada",
       });
       alert("Cita reprogramada con éxito.");
       setCitaReprogramandoId(null);
@@ -304,12 +344,12 @@ function AdminDashboard() {
         marginBottom: isMobile ? "25px" : "40px"
       }}>
         <div>
-          <h1 style={{ color: "#0a2540", fontSize: isMobile ? "1.6rem" : "2.5rem", fontWeight: "900", margin: 0 }}>Panel Clínico & Comercial</h1>
-          <p style={{ color: "#64748b", margin: "4px 0 0 0", fontSize: isMobile ? "13px" : "16px" }}>Administración global de Dental Velasco</p>
+          <h1 style={{ color: "#4c1d39", fontSize: isMobile ? "1.6rem" : "2.5rem", fontWeight: "900", margin: 0 }}>Panel Clínico & Comercial</h1>
+          <p style={{ color: "#7c2d12", margin: "4px 0 0 0", fontSize: isMobile ? "13px" : "16px" }}>Administración global de Dental Velasco</p>
         </div>
         <div style={{ display: "flex", gap: "10px", width: isMobile ? "100%" : "auto", boxSizing: "border-box" }}>
           {productos.length === 0 && (
-            <button onClick={ejecutarMigracion} style={{ ...styles.refreshBtn, backgroundColor: "#e11d48", flex: isMobile ? 1 : "none", padding: isMobile ? "10px 14px" : "12px 24px", fontSize: isMobile ? "12px" : "0.9rem" }}>
+            <button onClick={ejecutarMigracion} style={{ ...styles.refreshBtn, backgroundColor: "#ec4899", flex: isMobile ? 1 : "none", padding: isMobile ? "10px 14px" : "12px 24px", fontSize: isMobile ? "12px" : "0.9rem" }}>
               📦 {isMobile ? "Migrar" : "Cargar 15 Productos Base"}
             </button>
           )}
@@ -333,7 +373,7 @@ function AdminDashboard() {
             onClick={() => setActiveTab(tab)} 
             style={{ 
               ...styles.tabButton, 
-              backgroundColor: activeTab === tab ? "#023e8a" : "transparent", 
+              backgroundColor: activeTab === tab ? "#ec4899" : "transparent", 
               color: activeTab === tab ? "white" : "#64748b",
               padding: isMobile ? "8px 12px" : "10px 14px",
               fontSize: isMobile ? "11px" : "0.75rem"
@@ -352,7 +392,7 @@ function AdminDashboard() {
           gap: isMobile ? "12px" : "25px"
         }}>
           <div style={{...styles.kpiCard, padding: isMobile ? "16px" : "26px"}}><span>📅</span><div><h3 style={styles.kpiTitle}>Citas Médicas</h3><p style={{...styles.kpiValue, fontSize: isMobile ? "1.5rem" : "1.9rem"}}>{citas.length}</p></div></div>
-          <div style={{ ...styles.kpiCard, borderLeft: "6px solid #00b4d8", padding: isMobile ? "16px" : "26px" }}><span>🪥</span><div><h3 style={styles.kpiTitle}>Catálogo</h3><p style={{...styles.kpiValue, fontSize: isMobile ? "1.5rem" : "1.9rem"}}>{productos.length} items</p></div></div>
+          <div style={{ ...styles.kpiCard, borderLeft: "6px solid #ec4899", padding: isMobile ? "16px" : "26px" }}><span>🪥</span><div><h3 style={styles.kpiTitle}>Catálogo</h3><p style={{...styles.kpiValue, fontSize: isMobile ? "1.5rem" : "1.9rem"}}>{productos.length} items</p></div></div>
           <div style={{ ...styles.kpiCard, borderLeft: "6px solid #a855f7", padding: isMobile ? "16px" : "26px" }}><span>👥</span><div><h3 style={styles.kpiTitle}>Pacientes</h3><p style={{...styles.kpiValue, fontSize: isMobile ? "1.5rem" : "1.9rem"}}>{usuarios.length} cuentas</p></div></div>
           <div style={{ ...styles.kpiCard, borderLeft: "6px solid #10b981", padding: isMobile ? "16px" : "26px" }}><span>💰</span><div><h3 style={styles.kpiTitle}>Ingresos</h3><p style={{ ...styles.kpiValue, color: "#10b981", fontSize: isMobile ? "1.5rem" : "1.9rem" }}>${ingresosTotales}.00</p></div></div>
         </div>
@@ -373,31 +413,33 @@ function AdminDashboard() {
                     <th style={styles.th}>Hora</th>
                     <th style={styles.th}>Estatus</th>
                     <th style={styles.th}>Notes</th>
+                    <th style={styles.th}>Duración</th>
                     <th style={styles.th}>Acciones de Control</th>
                   </tr>
                 </thead>
                 <tbody>
                   {citas.map((cita) => {
-                    const estatusActual = cita.estado || cita.status || "pendiente";
+                    const estatusActual = obtenerEstadoCita(cita);
                     return (
                       <tr key={cita.id} style={styles.tr}>
-                        <td style={{ ...styles.td, fontWeight: "700", color: "#023e8a", padding: isMobile ? "12px 10px" : "18px 20px" }}>{cita.userEmail || cita.email || cita.nombrePaciente || "Paciente"}</td>
+                        <td style={{ ...styles.td, fontWeight: "700", color: "#4c1d39", padding: isMobile ? "12px 10px" : "18px 20px" }}>{cita.userEmail || cita.email || cita.nombrePaciente || "Paciente"}</td>
                         <td style={{ ...styles.td, padding: isMobile ? "12px 10px" : "18px 20px" }}><span style={styles.serviceBadge}>{cita.servicio || cita.service || "General"}</span></td>
                         <td style={{ ...styles.td, padding: isMobile ? "12px 10px" : "18px 20px" }}>{cita.fecha || cita.date || "No asignada"}</td>
                         <td style={{ ...styles.td, padding: isMobile ? "12px 10px" : "18px 20px" }}>{cita.hora || cita.time || "No asignada"}</td>
                         <td style={{ ...styles.td, padding: isMobile ? "12px 10px" : "18px 20px" }}>
                           <span style={{
                             ...styles.serviceBadge,
-                            backgroundColor: estatusActual === "cancelada" ? "#fee2e2" : estatusActual === "reprogramada" ? "#ffedd5" : "#e0f2fe",
-                            color: estatusActual === "cancelada" ? "#ef4444" : estatusActual === "reprogramada" ? "#ea580c" : "#0369a1"
+                            backgroundColor: estatusActual === "cancelada" ? "#fee2e2" : estatusActual === "reprogramada" ? "#ffedd5" : estatusActual === "realizada" ? "#ecfdf5" : "#fdf2f8",
+                            color: estatusActual === "cancelada" ? "#ef4444" : estatusActual === "reprogramada" ? "#ea580c" : estatusActual === "realizada" ? "#059669" : "#be185d"
                           }}>
                             {estatusActual}
                           </span>
                         </td>
                         <td style={{ ...styles.td, color: "#64748b", fontStyle: "italic", padding: isMobile ? "12px 10px" : "18px 20px" }}>{cita.notes || cita.notas || "Sin notas"}</td>
+                        <td style={{ ...styles.td, padding: isMobile ? "12px 10px" : "18px 20px" }}>{cita.duracionMinutos ? `${cita.duracionMinutos} min` : "Por asignar"}</td>
                         <td style={{ ...styles.td, padding: isMobile ? "12px 10px" : "18px 20px" }}>
                           {citaReprogramandoId === cita.id ? (
-                            <div style={{ display: "flex", flexDirection: "column", gap: "8px", background: "#f8fafc", padding: "10px", borderRadius: "8px", border: "1px solid #cbd5e1", minWidth: "160px", boxSizing: "border-box" }}>
+                            <div style={{ display: "flex", flexDirection: "column", gap: "8px", background: "#fff7fb", padding: "10px", borderRadius: "8px", border: "1px solid #f5d7e5", minWidth: "160px", boxSizing: "border-box" }}>
                               <input type="date" value={nuevaFechaCita} onChange={e => setNuevaFechaCita(e.target.value)} style={styles.miniInput} />
                               <input type="time" value={nuevaHoraCita} onChange={e => setNuevaHoraCita(e.target.value)} style={styles.miniInput} />
                               <div style={{ display: "flex", gap: "5px" }}>
@@ -407,7 +449,7 @@ function AdminDashboard() {
                             </div>
                           ) : (
                             <div style={{ display: "flex", gap: "8px" }}>
-                              <button disabled={estatusActual === "cancelada"} onClick={() => setCitaReprogramandoId(cita.id)} style={{ ...styles.actionBtn, backgroundColor: "#023e8a" }}>📅 Reprogramar</button>
+                              <button disabled={estatusActual === "cancelada"} onClick={() => setCitaReprogramandoId(cita.id)} style={{ ...styles.actionBtn, backgroundColor: "#4c1d39" }}>📅 Reprogramar</button>
                               <button disabled={estatusActual === "cancelada"} onClick={() => handleCancelarCita(cita.id)} style={{ ...styles.actionBtn, backgroundColor: "#ef4444" }}>❌ Cancelar</button>
                             </div>
                           )}
@@ -476,10 +518,10 @@ function AdminDashboard() {
                         <td style={{ ...styles.td, fontWeight: "700", minWidth: "140px", padding: isMobile ? "12px 10px" : "18px 20px" }}>{prod.name}</td>
                         <td style={{ ...styles.td, padding: isMobile ? "12px 10px" : "18px 20px" }}><span style={{ ...styles.serviceBadge, backgroundColor: "#f1f5f9", color: "#475569" }}>{prod.category}</span></td>
                         <td style={{ ...styles.td, padding: isMobile ? "12px 10px" : "18px 20px" }}><strong>{prod.stock} u.</strong></td>
-                        <td style={{ ...styles.td, fontWeight: "800", color: "#023e8a", padding: isMobile ? "12px 10px" : "18px 20px" }}>${prod.price}.00</td>
+                        <td style={{ ...styles.td, fontWeight: "800", color: "#4c1d39", padding: isMobile ? "12px 10px" : "18px 20px" }}>${prod.price}.00</td>
                         <td style={{ ...styles.td, padding: isMobile ? "12px 10px" : "18px 20px" }}>
                           <div style={{ display: "flex", gap: "8px" }}>
-                            <button onClick={() => handleCargarEdicion(prod)} style={{ ...styles.controlBtn, color: "#023e8a", backgroundColor: "#eff6ff" }}>✏️ Editar</button>
+                            <button onClick={() => handleCargarEdicion(prod)} style={{ ...styles.controlBtn, color: "#4c1d39", backgroundColor: "#fdf2f8" }}>✏️ Editar</button>
                             <button onClick={() => handleEliminarProducto(prod.id)} style={{ ...styles.controlBtn, color: "#ef4444", backgroundColor: "#fee2e2" }}>🗑️ Quitar</button>
                           </div>
                         </td>
@@ -595,7 +637,7 @@ function AdminDashboard() {
                     {usuariosFiltrados.map((usr) => (
                       <tr key={usr.id} style={styles.tr}>
                         <td style={{ ...styles.td, padding: isMobile ? "12px 10px" : "18px 20px" }}>
-                          <div style={{ fontWeight: "700", color: "#023e8a" }}>{usr.nombre || usr.displayName || "Sin Nombre"}</div>
+                          <div style={{ fontWeight: "700", color: "#4c1d39" }}>{usr.nombre || usr.displayName || "Sin Nombre"}</div>
                           <div style={{ fontSize: "0.8rem", color: "#64748b" }}>{usr.email}</div>
                         </td>
                         <td style={{ ...styles.td, padding: isMobile ? "12px 10px" : "18px 20px", fontSize: "0.9rem" }}>
@@ -604,8 +646,8 @@ function AdminDashboard() {
                         <td style={{ ...styles.td, padding: isMobile ? "12px 10px" : "18px 20px" }}>
                           <span style={{ 
                             ...styles.serviceBadge, 
-                            backgroundColor: usr.rol === "admin" ? "#fef3c7" : "#e0f2fe", 
-                            color: usr.rol === "admin" ? "#d97706" : "#0369a1" 
+                            backgroundColor: usr.rol === "admin" ? "#fef3c7" : "#fdf2f8", 
+                            color: usr.rol === "admin" ? "#d97706" : "#be185d" 
                           }}>
                             {usr.rol || "paciente"}
                           </span>
@@ -615,7 +657,7 @@ function AdminDashboard() {
                         </td>
                         <td style={{ ...styles.td, padding: isMobile ? "12px 10px" : "18px 20px" }}>
                           <div style={{ display: "flex", gap: "8px" }}>
-                            <button onClick={() => handleCargarEdicionUsuario(usr)} style={{ ...styles.controlBtn, color: "#023e8a", backgroundColor: "#eff6ff" }}>✏️ Editar</button>
+                            <button onClick={() => handleCargarEdicionUsuario(usr)} style={{ ...styles.controlBtn, color: "#4c1d39", backgroundColor: "#fdf2f8" }}>✏️ Editar</button>
                             <button onClick={() => handleEliminarUsuario(usr.id)} style={{ ...styles.controlBtn, color: "#ef4444", backgroundColor: "#fee2e2" }}>🗑️ Borrar</button>
                           </div>
                         </td>
@@ -633,30 +675,30 @@ function AdminDashboard() {
 }
 
 const styles = {
-  loaderContainer: { display: "flex", justifyContent: "center", alignItems: "center", height: "100vh", backgroundColor: "#f0f4f8" },
-  spinner: { border: "4px solid #e2e8f0", borderTop: "4px solid #00b4d8", borderRadius: "50%", width: "40px", height: "40px", animation: "spin 1s linear infinite" },
+  loaderContainer: { display: "flex", justifyContent: "center", alignItems: "center", height: "100vh", backgroundColor: "#fffafc" },
+  spinner: { border: "4px solid #e2e8f0", borderTop: "4px solid #f472b6", borderRadius: "50%", width: "40px", height: "40px", animation: "spin 1s linear infinite" },
   header: { display: "flex", justifyContent: "space-between", borderBottom: "2px solid #e2e8f0", paddingBottom: "20px", boxSizing: "border-box", width: "100%" },
-  refreshBtn: { backgroundColor: "#00b4d8", color: "white", border: "none", borderRadius: "50px", fontWeight: "800", cursor: "pointer" },
-  tabContainer: { display: "flex", gap: "8px", backgroundColor: "rgba(148, 163, 184, 0.12)", borderRadius: "50px", width: "100%", boxSizing: "border-box", scrollbarWidth: "none" },
+  refreshBtn: { backgroundColor: "#ec4899", color: "white", border: "none", borderRadius: "50px", fontWeight: "800", cursor: "pointer" },
+  tabContainer: { display: "flex", gap: "8px", backgroundColor: "rgba(244, 114, 182, 0.12)", borderRadius: "50px", width: "100%", boxSizing: "border-box", scrollbarWidth: "none" },
   tabButton: { flex: "none", borderRadius: "50px", border: "none", fontWeight: "800", textTransform: "uppercase", cursor: "pointer", transition: "all 0.3s ease", whiteSpace: "nowrap" },
   grid: { display: "grid", width: "100%", boxSizing: "border-box" },
-  kpiCard: { backgroundColor: "white", borderRadius: "24px", border: "1px solid #e2e8f0", display: "flex", alignItems: "center", gap: "20px", borderLeft: "6px solid #023e8a", boxSizing: "border-box", width: "100%" },
+  kpiCard: { backgroundColor: "white", borderRadius: "24px", border: "1px solid #f5d7e5", display: "flex", alignItems: "center", gap: "20px", borderLeft: "6px solid #4c1d39", boxSizing: "border-box", width: "100%" },
   kpiTitle: { margin: 0, color: "#64748b", fontSize: "0.9rem", fontWeight: "800", textTransform: "uppercase" },
-  kpiValue: { margin: "4px 0 0 0", color: "#0a2540", fontWeight: "900" },
-  tableCard: { backgroundColor: "white", borderRadius: "30px", border: "1px solid #e2e8f0", width: "100%", boxSizing: "border-box" },
-  formCard: { backgroundColor: "white", borderRadius: "30px", border: "1px solid #e2e8f0", width: "100%", boxSizing: "border-box" },
-  tableHeading: { color: "#0a2540", margin: 0, fontWeight: "900" },
-  formInput: { width: "100%", borderRadius: "14px", border: "1px solid #e2e8f0", fontSize: "14px", outline: "none", boxSizing: "border-box" },
-  submitBtn: { borderRadius: "14px", border: "none", background: "linear-gradient(135deg, #023e8a, #0077b6)", color: "white", fontWeight: "800", cursor: "pointer", display: "block", width: "100%" },
+  kpiValue: { margin: "4px 0 0 0", color: "#4c1d39", fontWeight: "900" },
+  tableCard: { backgroundColor: "white", borderRadius: "30px", border: "1px solid #f5d7e5", width: "100%", boxSizing: "border-box" },
+  formCard: { backgroundColor: "white", borderRadius: "30px", border: "1px solid #f5d7e5", width: "100%", boxSizing: "border-box" },
+  tableHeading: { color: "#4c1d39", margin: 0, fontWeight: "900" },
+  formInput: { width: "100%", borderRadius: "14px", border: "1px solid #f5d7e5", fontSize: "14px", outline: "none", boxSizing: "border-box" },
+  submitBtn: { borderRadius: "14px", border: "none", background: "linear-gradient(135deg, #4c1d39, #ec4899)", color: "white", fontWeight: "800", cursor: "pointer", display: "block", width: "100%" },
   noData: { color: "#64748b", textAlign: "center", padding: "50px 0", fontWeight: "600" },
   tableWrapper: { overflowX: "auto", width: "100%", boxSizing: "border-box", WebkitOverflowScrolling: "touch" },
   table: { width: "100%", borderCollapse: "collapse" },
-  th: { padding: "16px 20px", color: "#023e8a", fontWeight: "800", fontSize: "0.85rem", borderBottom: "2px solid #e2e8f0", textAlign: "left", whiteSpace: "nowrap" },
-  td: { padding: "18px 20px", borderBottom: "1px solid #f1f5f9", fontSize: "0.95rem", color: "#1e293b", verticalAlign: "middle", whiteSpace: "nowrap" },
-  serviceBadge: { backgroundColor: "#e0f2fe", color: "#0369a1", padding: "5px 14px", borderRadius: "50px", fontWeight: "800", fontSize: "0.75rem", textTransform: "capitalize", display: "inline-block" },
+  th: { padding: "16px 20px", color: "#4c1d39", fontWeight: "800", fontSize: "0.85rem", borderBottom: "2px solid #f5d7e5", textAlign: "left", whiteSpace: "nowrap" },
+  td: { padding: "18px 20px", borderBottom: "1px solid #fef3f8", fontSize: "0.95rem", color: "#1e293b", verticalAlign: "middle", whiteSpace: "nowrap" },
+  serviceBadge: { backgroundColor: "#fdf2f8", color: "#be185d", padding: "5px 14px", borderRadius: "50px", fontWeight: "800", fontSize: "0.75rem", textTransform: "capitalize", display: "inline-block" },
   actionBtn: { border: "none", color: "white", padding: "6px 12px", borderRadius: "8px", fontSize: "0.8rem", fontWeight: "700", cursor: "pointer", opacity: 0.9, whiteSpace: "nowrap" },
   controlBtn: { border: "none", padding: "6px 12px", borderRadius: "8px", fontSize: "0.8rem", fontWeight: "700", cursor: "pointer" },
-  miniInput: { padding: "6px", borderRadius: "6px", border: "1px solid #cbd5e1", fontSize: "12px", width: "100%", boxSizing: "border-box" },
+  miniInput: { padding: "6px", borderRadius: "6px", border: "1px solid #f5d7e5", fontSize: "12px", width: "100%", boxSizing: "border-box" },
   saveMiniBtn: { border: "none", background: "#10b981", color: "white", padding: "4px 8px", borderRadius: "4px", fontSize: "11px", fontWeight: "bold", cursor: "pointer" },
   cancelMiniBtn: { border: "none", background: "#ef4444", color: "white", padding: "4px 8px", borderRadius: "4px", fontSize: "11px", fontWeight: "bold", cursor: "pointer" }
 };

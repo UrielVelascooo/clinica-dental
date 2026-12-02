@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 
@@ -53,8 +52,8 @@ const styles = {
     backgroundColor: "#ffffff",
     borderRadius: "32px", 
     overflow: "hidden",
-    boxShadow: "0 25px 50px rgba(10, 37, 64, 0.1)",
-    border: "1px solid #f0f0f0",
+    boxShadow: "0 25px 50px rgba(76, 29, 57, 0.1)",
+    border: "1px solid #f7dce7",
     display: "flex",
     flexDirection: "column",
     transition: "all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1)"
@@ -83,7 +82,7 @@ const styles = {
     textAlign: "left"
   },
   cardTitle: {
-    color: "#0a2540",
+    color: "#4c1d39",
     fontWeight: "900", 
     marginBottom: "12px",
     letterSpacing: "-1px",
@@ -101,13 +100,13 @@ const styles = {
     alignItems: "center",
     justifyContent: "space-between",
     padding: "14px 22px",
-    backgroundColor: "#0a2540",
+    backgroundColor: "#4c1d39",
     color: "#ffffff",
     textDecoration: "none",
     borderRadius: "18px",
     fontSize: "0.9rem",
     fontWeight: "700",
-    boxShadow: "0 8px 16px rgba(10, 37, 64, 0.15)",
+    boxShadow: "0 8px 16px rgba(236, 72, 153, 0.15)",
     transition: "all 0.3s ease"
   },
   btnText: {
